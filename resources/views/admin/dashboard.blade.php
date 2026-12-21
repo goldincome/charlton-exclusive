@@ -22,10 +22,11 @@
         <p style="font-size: 36px; font-family: var(--font-display); color: var(--claret-700); margin: 0;">{{ $stats['pending_bookings'] }}</p>
     </div>
 
-    <div class="card-light">
-        <p style="font-size: 13px; color: var(--slate-600); margin-bottom: 6px;">Food orders</p>
+    <a href="{{ route('admin.food-orders.index', ['status' => 'requested']) }}" class="card-light" style="display: block; text-decoration: none; color: inherit;">
+        <p style="font-size: 13px; color: var(--slate-600); margin-bottom: 6px;">Food orders awaiting review</p>
         <p style="font-size: 36px; font-family: var(--font-display); color: var(--claret-700); margin: 0;">{{ $stats['pending_orders'] }}</p>
-    </div>
+        <p style="font-size: 13px; color: var(--slate-600); margin: 6px 0 0;">Review food orders →</p>
+    </a>
 
     <div class="card-light">
         <p style="font-size: 13px; color: var(--slate-600); margin-bottom: 6px;">Revenue (net)</p>

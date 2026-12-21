@@ -93,10 +93,14 @@
             </div>
         @endif
 
-        <div style="margin-top: 8px;">
+        <div style="display: grid; gap: 10px; margin-top: 8px;">
             <label style="display: flex; gap: 10px; align-items: center; cursor: pointer;">
                 <input type="checkbox" name="active" value="1" @checked(old('active', $hall->exists ? $hall->active : true)) style="width: 18px; height: 18px;">
                 <span>Active room (available for booking on public website)</span>
+            </label>
+            <label style="display: flex; gap: 10px; align-items: center; cursor: pointer;">
+                <input type="checkbox" name="allows_table_bookings" value="1" @checked(old('allows_table_bookings', $hall->exists ? $hall->allows_table_bookings : false)) style="width: 18px; height: 18px;">
+                <span>Allows table bookings (enables booking associated dining tables for this hall)</span>
             </label>
         </div>
     </div>

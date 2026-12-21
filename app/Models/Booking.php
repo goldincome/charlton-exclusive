@@ -96,6 +96,16 @@ class Booking extends Model
         return $this->hasMany(Invoice::class, 'invoiceable_id')->where('invoiceable_type', self::class);
     }
 
+    public function invitations(): HasMany
+    {
+        return $this->hasMany(BookingInvitation::class);
+    }
+
+    public function foodOrders(): HasMany
+    {
+        return $this->hasMany(FoodOrder::class);
+    }
+
     public function scopeActive(Builder $query): Builder
     {
         return $query->whereIn('status', [self::REQUESTED, self::APPROVED, self::CONFIRMED, self::CHECKED_IN]);

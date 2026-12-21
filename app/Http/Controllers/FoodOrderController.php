@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Booking;
+use App\Models\DiningTable;
 use App\Models\FoodOrder;
 use App\Models\Hall;
 use App\Models\MenuItem;
@@ -13,6 +14,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\ValidationException;
 
 class FoodOrderController extends Controller
 {
@@ -88,7 +90,7 @@ class FoodOrderController extends Controller
             return $order;
         });
 
-        return redirect()->route('food-orders.show', $order)
+        return redirect()->route('account.food-orders.show', $order)
             ->with('status', 'Your food order request has been sent for approval.');
     }
 
@@ -99,5 +101,87 @@ class FoodOrderController extends Controller
         return view('account.food-orders.show', [
             'order' => $foodOrder->load(['items.menuItem', 'booking']),
         ]);
+    }
+
+    public function createForBooking(Request $request, Booking $booking): View
+    {
+        $this->ensureDiningBooking($request, $booking);
+
+        return view('account.bookings.food', [
+            'booking' => $booking->load(['bookingable', 'foodOrders.items.menuItem']),
+            'items' => MenuItem::query()->active()->with('category')->orderBy('name')->get(),
+        ]);
+    }
+
+    public function storeForBooking(Request $request, Booking $booking): RedirectResponse
+    {
+        $this->ensureDiningBooking($request, $booking);
+
+        $data = $request->validate([
+            'items' => ['required', 'array', 'min:1'],
+            'items.*.id' => ['required', 'integer', 'exists:menu_items,id'],
+            'items.*.qty' => ['nullable', 'integer', 'min:0', 'max:50'],
+            'dietary_notes' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $selected = collect($data['items'])
+            ->filter(fn (array $row): bool => (int) ($row['qty'] ?? 0) > 0)
+            ->values();
+
+        if ($selected->isEmpty()) {
+            throw ValidationException::withMessages(['items' => 'Choose at least one item before adding food to this table.']);
+        }
+
+        $order = DB::transaction(function () use ($request, $booking, $data, $selected) {
+            $table = $booking->bookingable;
+
+            $order = FoodOrder::query()->create([
+                'user_id' => $request->user()->id,
+                'booking_id' => $booking->id,
+                'type' => 'personal',
+                'status' => FoodOrder::REQUESTED,
+                'requested_for' => $booking->start_time,
+                'dietary_notes' => $data['dietary_notes'] ?? null,
+                'location' => $table instanceof DiningTable ? 'Table '.$table->number : null,
+                'expires_at' => now()->addHours(72),
+            ]);
+
+            foreach ($selected as $row) {
+                $item = MenuItem::query()->findOrFail($row['id']);
+
+                $order->items()->create([
+                    'menu_item_id' => $item->id,
+                    'quantity' => (int) $row['qty'],
+                    'unit_price' => (int) $item->price,
+                ]);
+            }
+
+            $order->load('user.membership');
+            $quote = $this->pricing->foodOrderQuote($order, null);
+            $order->update(['price_locked' => $quote['final_amount']]);
+
+            try {
+                $this->sectionUsage->recordFoodOrder($order, $quote);
+            } catch (\Throwable $e) {
+                Log::warning('Food order section usage recording failed', ['food_order_id' => $order->id, 'error' => $e->getMessage()]);
+            }
+
+            return $order;
+        });
+
+        return redirect()->route('account.food-orders.show', $order)
+            ->with('status', 'Food items added to your table. The club will confirm your order.');
+    }
+
+    private function ensureDiningBooking(Request $request, Booking $booking): void
+    {
+        abort_unless($booking->user_id === $request->user()->id, 403);
+        abort_unless($booking->bookingable_type === DiningTable::class, 404);
+        abort_if(in_array($booking->status, [
+            Booking::CANCELLED,
+            Booking::REJECTED,
+            Booking::EXPIRED,
+            Booking::NO_SHOW,
+        ], true), 403);
     }
 }

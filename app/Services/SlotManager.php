@@ -4,6 +4,8 @@ namespace App\Services;
 
 use App\Models\Booking;
 use App\Models\BookingSlot;
+use App\Models\DiningTable;
+use App\Models\Hall;
 use Carbon\CarbonInterface;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Carbon;
@@ -69,10 +71,47 @@ class SlotManager
      */
     public function conflicts(string $resourceType, int $resourceId, array $slots): Collection
     {
-        return BookingSlot::query()
+        // Mutual exclusivity checks:
+        // 1. If checking a table, also check if its parent hall has a conflicting booking during these slots.
+        // 2. If checking a hall, also check if any child table has a conflicting booking during these slots.
+
+        $directConflicts = BookingSlot::query()
             ->where('resource_type', $resourceType)
             ->where('resource_id', $resourceId)
             ->whereIn('slot_start', $slots)
             ->get();
+
+        if ($directConflicts->isNotEmpty()) {
+            return $directConflicts;
+        }
+
+        if ($resourceType === 'table') {
+            $table = DiningTable::find($resourceId);
+            if ($table && $table->hall_id) {
+                $hallConflicts = BookingSlot::query()
+                    ->where('resource_type', 'hall')
+                    ->where('resource_id', $table->hall_id)
+                    ->whereIn('slot_start', $slots)
+                    ->get();
+                if ($hallConflicts->isNotEmpty()) {
+                    return $hallConflicts;
+                }
+            }
+        } elseif ($resourceType === 'hall') {
+            $hall = Hall::with('tables')->find($resourceId);
+            if ($hall && $hall->tables->isNotEmpty()) {
+                $tableIds = $hall->tables->pluck('id')->all();
+                $tableConflicts = BookingSlot::query()
+                    ->where('resource_type', 'table')
+                    ->whereIn('resource_id', $tableIds)
+                    ->whereIn('slot_start', $slots)
+                    ->get();
+                if ($tableConflicts->isNotEmpty()) {
+                    return $tableConflicts;
+                }
+            }
+        }
+
+        return collect();
     }
 }

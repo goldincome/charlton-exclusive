@@ -9,6 +9,7 @@ use App\Models\Event;
 use App\Models\GalleryAlbum;
 use App\Models\Hall;
 use App\Models\JournalPost;
+use App\Models\MenuItem;
 use App\Models\Section;
 use Illuminate\Http\Response;
 
@@ -72,6 +73,7 @@ class SeoController extends Controller
             ['loc' => route('rooms.index'), 'lastmod' => now()->toAtomString()],
             ['loc' => route('events.index'), 'lastmod' => now()->toAtomString()],
             ['loc' => route('dining'), 'lastmod' => now()->toAtomString()],
+            ['loc' => route('menu.index'), 'lastmod' => now()->toAtomString()],
             ['loc' => route('gallery.index'), 'lastmod' => now()->toAtomString()],
             ['loc' => route('faq'), 'lastmod' => now()->toAtomString()],
             ['loc' => route('journal.index'), 'lastmod' => now()->toAtomString()],
@@ -107,6 +109,12 @@ class SeoController extends Controller
             $urls[] = ['loc' => route('journal.show', $post->slug), 'lastmod' => $post->updated_at->toAtomString()];
         }
 
+        foreach (MenuItem::query()->where('active', true)->with('category')->get() as $menuItem) {
+            if ($menuItem->category?->active) {
+                $urls[] = ['loc' => route('menu.item.show', $menuItem), 'lastmod' => $menuItem->updated_at->toAtomString()];
+            }
+        }
+
         $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n";
         $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'."\n";
 
@@ -130,6 +138,7 @@ class SeoController extends Controller
             'Meeting rooms' => route('rooms.index'),
             'Events' => route('events.index'),
             'Dining' => route('dining'),
+            'Menu' => route('menu.index'),
             'Contact' => route('contact'),
         ] as $label => $url) {
             $body .= "- [{$label}]({$url})\n";

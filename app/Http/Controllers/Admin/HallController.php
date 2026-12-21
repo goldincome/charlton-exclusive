@@ -103,6 +103,7 @@ class HallController extends Controller
             'seo_title' => ['nullable', 'string', 'max:190'],
             'seo_description' => ['nullable', 'string', 'max:190'],
             'active' => ['boolean'],
+            'allows_table_bookings' => ['boolean'],
             'image' => ['nullable', 'image', 'max:10240'],
             'images' => ['nullable', 'array'],
             'images.*' => ['image', 'max:10240'],
@@ -113,6 +114,7 @@ class HallController extends Controller
 
         $data['slug'] = ! empty($data['slug']) ? Str::slug($data['slug']) : Str::slug($data['name']);
         $data['active'] = $request->boolean('active');
+        $data['allows_table_bookings'] = $request->boolean('allows_table_bookings');
 
         unset($data['image'], $data['images'], $data['ratings'], $data['features']);
 

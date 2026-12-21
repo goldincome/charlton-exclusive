@@ -23,7 +23,7 @@ class Hall extends Model
 
     protected $fillable = [
         'name', 'slug', 'description', 'capacity', 'capacity_seated', 'area', 'amenities',
-        'buffer_minutes', 'min_hours', 'active', 'seo_title', 'seo_description', 'og_image', 'meta_alt',
+        'buffer_minutes', 'min_hours', 'active', 'allows_table_bookings', 'seo_title', 'seo_description', 'og_image', 'meta_alt',
     ];
 
     protected $casts = [
@@ -33,6 +33,7 @@ class Hall extends Model
         'buffer_minutes' => 'integer',
         'min_hours' => 'integer',
         'active' => 'boolean',
+        'allows_table_bookings' => 'boolean',
     ];
 
     public function images(): HasMany
@@ -53,6 +54,11 @@ class Hall extends Model
     public function rates(): HasMany
     {
         return $this->hasMany(RoomRate::class);
+    }
+
+    public function tables(): HasMany
+    {
+        return $this->hasMany(DiningTable::class, 'hall_id');
     }
 
     public function bookings(): HasMany

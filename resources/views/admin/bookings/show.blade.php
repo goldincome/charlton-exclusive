@@ -3,7 +3,7 @@
 @section('content')
 <header style="margin-bottom: 32px;">
     <a href="{{ route('admin.bookings.index') }}" class="link-claret" style="font-size: 14px;">← Back to bookings</a>
-    <h1 style="font-size: 32px; margin: 12px 0 8px;">{{ $booking->bookingable?->name ?? 'Booking' }}</h1>
+    <h1 style="font-size: 32px; margin: 12px 0 8px;">{{ $booking->bookingable instanceof \App\Models\DiningTable ? 'Table '.$booking->bookingable->number : ($booking->bookingable?->name ?? 'Booking') }}</h1>
     <p style="color: var(--slate-600);">Ref: {{ $booking->reference }} · Member: <strong>{{ $booking->user->name }}</strong> ({{ $booking->user->email }})</p>
 </header>
 
@@ -78,6 +78,51 @@
                 </div>
             @endif
         </div>
+
+        @if ($booking->foodOrders->isNotEmpty())
+            <div class="card-light" style="margin-bottom: 24px;">
+                <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: center; margin-bottom: 16px;">
+                    <h2 style="font-size: 22px; margin: 0;">Food orders for this {{ $booking->bookingable instanceof \App\Models\DiningTable ? 'table' : 'booking' }}</h2>
+                    <a href="{{ route('admin.food-orders.index', ['booking_id' => $booking->id]) }}" class="btn btn-line-dark btn-sm">See all</a>
+                </div>
+                <div style="display: grid; gap: 12px;">
+                    @foreach ($booking->foodOrders as $foodOrder)
+                        <div class="card-light" style="background: #fff; border: 1px solid #E0D5B8;">
+                            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: flex-start;">
+                                <div>
+                                    <p style="font-weight: 600; margin: 0 0 4px;">
+                                        <a href="{{ route('admin.food-orders.show', $foodOrder) }}" class="link-claret">{{ $foodOrder->reference }}</a>
+                                        <span style="font-size: 13px; color: var(--slate-600); font-weight: 400;">· {{ $foodOrder->requested_for->format('D j M Y, H:i') }} · {{ ucfirst($foodOrder->type) }}</span>
+                                    </p>
+                                    <div style="display: grid; gap: 3px; font-size: 14px; color: var(--slate-600);">
+                                        @foreach ($foodOrder->items as $foodItem)
+                                            <span>{{ $foodItem->quantity }} × {{ $foodItem->menuItem?->name ?? 'Menu item' }} — £{{ number_format(($foodItem->unit_price * $foodItem->quantity) / 100, 2) }}</span>
+                                        @endforeach
+                                    </div>
+                                    @if ($foodOrder->dietary_notes)
+                                        <p style="font-size: 13px; color: var(--slate-600); font-style: italic; margin: 6px 0 0;">Dietary: {{ $foodOrder->dietary_notes }}</p>
+                                    @endif
+                                </div>
+                                <div style="text-align: right;">
+                                    <span class="badge badge-{{ in_array($foodOrder->status, ['confirmed', 'fulfilled'], true) ? 'green' : ($foodOrder->status === 'requested' || $foodOrder->status === 'approved' ? 'gold' : 'neutral') }}">{{ ucfirst($foodOrder->status) }}</span>
+                                    @if ($foodOrder->price_locked)
+                                        <p style="font-weight: 600; margin: 8px 0 0;">£{{ number_format($foodOrder->price_locked / 100, 2) }}</p>
+                                    @endif
+                                </div>
+                            </div>
+                            <p style="margin: 12px 0 0;">
+                                <a href="{{ route('admin.food-orders.show', $foodOrder) }}" class="btn btn-navy btn-sm">View &amp; manage food order →</a>
+                            </p>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        @elseif ($booking->bookingable_type === \App\Models\Hall::class || $booking->bookingable_type === \App\Models\DiningTable::class)
+            <div class="card-light" style="margin-bottom: 24px;">
+                <h2 style="font-size: 22px; margin-bottom: 8px;">Food orders</h2>
+                <p style="color: var(--slate-600); margin: 0;">No food orders are linked to this {{ $booking->bookingable instanceof \App\Models\DiningTable ? 'table' : 'hall' }} booking yet.</p>
+            </div>
+        @endif
 
         @if ($booking->invoices->isNotEmpty())
             <div class="card-light">

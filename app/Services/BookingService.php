@@ -121,18 +121,19 @@ class BookingService
             $planId = $sectionQuote['plan_id'] ?: $planId;
         }
 
+        // Mutual exclusivity check & slot reservation
         $slots = $this->slots->slotsFor($start, $end, $buffer);
 
         try {
             return DB::transaction(function () use ($user, $resourceType, $resourceId, $start, $end, $data, $price, $originalAmount, $slots, $discountType, $discountValue, $discountAmount, $sectionId, $bookableItemId, $planId) {
-                // Layer 1: pessimistic row lock on the parent resource.
+                // Layer 1: pessimistic row lock on the parent resource (and hall/table mutual lock)
                 $this->lockResource($resourceType, $resourceId);
 
                 $conflicts = $this->slots->conflicts($resourceType, $resourceId, $slots);
 
                 if ($conflicts->isNotEmpty()) {
                     throw ValidationException::withMessages([
-                        'start' => 'That time is no longer available. Please choose another slot.',
+                        'start' => 'That time is no longer available (conflict with existing hall or table booking). Please choose another slot.',
                     ]);
                 }
 
@@ -150,7 +151,7 @@ class BookingService
                     'price_locked' => $price,
                     'original_amount' => $originalAmount ?: $price,
                     'final_amount' => $price,
-                    'discount_applied' => $discountType === 'percent' ? $discountValue : 0, // legacy column
+                    'discount_applied' => $discountType === 'percent' ? $discountValue : 0,
                     'discount_type' => $discountType,
                     'discount_value' => $discountValue,
                     'discount_amount' => $discountAmount,
@@ -268,9 +269,6 @@ class BookingService
         return $booking->refresh();
     }
 
-    /**
-     * Hall booking business rules, applied authoritatively on top of the form request.
-     */
     public function validateHallRules(Hall $hall, CarbonInterface $start, CarbonInterface $end): void
     {
         $start = Carbon::parse($start);
@@ -323,6 +321,18 @@ class BookingService
             'table' => DiningTable::query()->whereKey($resourceId)->lockForUpdate()->first(),
             default => null,
         };
+
+        if ($resourceType === 'table') {
+            $table = DiningTable::find($resourceId);
+            if ($table && $table->hall_id) {
+                Hall::query()->whereKey($table->hall_id)->lockForUpdate()->first();
+            }
+        } elseif ($resourceType === 'hall') {
+            $hall = Hall::with('tables')->find($resourceId);
+            if ($hall && $hall->tables->isNotEmpty()) {
+                DiningTable::query()->whereIn('id', $hall->tables->pluck('id'))->lockForUpdate()->get();
+            }
+        }
     }
 
     public function resourceClass(string $resourceType): string

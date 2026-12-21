@@ -5,6 +5,7 @@
         ['label' => 'Meeting Rooms', 'route' => 'rooms.index'],
         ['label' => 'Events', 'route' => 'events.index'],
         ['label' => 'Dining', 'route' => 'dining'],
+        ['label' => 'Menu', 'route' => 'menu.index'],
         ['label' => 'Contact', 'route' => 'contact'],
     ];
     $current = request()->route()?->getName();

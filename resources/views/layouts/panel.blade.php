@@ -1,3 +1,10 @@
+@php
+    use App\Models\AppConfig;
+
+    $pendingFoodOrders = request()->routeIs('admin.*')
+        ? \App\Models\FoodOrder::query()->where('status', \App\Models\FoodOrder::REQUESTED)->count()
+        : 0;
+@endphp
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -48,10 +55,13 @@
                 <!-- Admin nav -->
                 <a href="{{ route('admin.dashboard') }}" class="panel-nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">Admin dashboard</a>
                 <a href="{{ route('admin.bookings.index') }}" class="panel-nav-link {{ request()->routeIs('admin.bookings.*') ? 'active' : '' }}">Bookings</a>
+                <a href="{{ route('admin.food-orders.index') }}" class="panel-nav-link {{ request()->routeIs('admin.food-orders.*') ? 'active' : '' }}">Food orders{{ $pendingFoodOrders ? ' ('.$pendingFoodOrders.')' : '' }}</a>
                 <a href="{{ route('admin.applications.index') }}" class="panel-nav-link {{ request()->routeIs('admin.applications.*') ? 'active' : '' }}">Applications</a>
                 <a href="{{ route('admin.plans.index') }}" class="panel-nav-link {{ request()->routeIs('admin.plans.*') ? 'active' : '' }}">Plans</a>
                 <a href="{{ route('admin.members.index') }}" class="panel-nav-link {{ request()->routeIs('admin.members.*') ? 'active' : '' }}">Members</a>
                 <a href="{{ route('admin.halls.index') }}" class="panel-nav-link {{ request()->routeIs('admin.halls.*') ? 'active' : '' }}">Meeting rooms</a>
+                <a href="{{ route('admin.dining-tables.index') }}" class="panel-nav-link {{ request()->routeIs('admin.dining-tables.*') ? 'active' : '' }}">Dining tables</a>
+                <a href="{{ route('admin.table-categories.index') }}" class="panel-nav-link {{ request()->routeIs('admin.table-categories.*') ? 'active' : '' }}">Table categories</a>
                 <a href="{{ route('admin.events.index') }}" class="panel-nav-link {{ request()->routeIs('admin.events.*') ? 'active' : '' }}">Events</a>
                 <a href="{{ route('admin.sections.index') }}" class="panel-nav-link {{ request()->routeIs('admin.sections.*') ? 'active' : '' }}">Sections</a>
                 <a href="{{ route('admin.menu.index') }}" class="panel-nav-link {{ request()->routeIs('admin.menu.*') ? 'active' : '' }}">Menu</a>

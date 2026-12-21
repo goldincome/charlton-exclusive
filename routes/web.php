@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\BookingController as AdminBookingController;
 use App\Http\Controllers\Admin\ContentController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\EventController as AdminEventController;
+use App\Http\Controllers\Admin\FoodOrderController as AdminFoodOrderController;
 use App\Http\Controllers\Admin\GalleryController as AdminGalleryController;
 use App\Http\Controllers\Admin\HallController;
 use App\Http\Controllers\Admin\InvoiceController as AdminInvoiceController;
@@ -32,6 +33,7 @@ use App\Http\Controllers\Public\HomeController;
 use App\Http\Controllers\Public\JournalController;
 use App\Http\Controllers\Public\MediaController;
 use App\Http\Controllers\Public\MembershipController;
+use App\Http\Controllers\Public\MenuController as PublicMenuController;
 use App\Http\Controllers\Public\PageController;
 use App\Http\Controllers\Public\RoomController;
 use App\Http\Controllers\Public\SeoController;
@@ -62,6 +64,10 @@ Route::get('/events/{slug}', [EventController::class, 'show'])->name('events.sho
 
 Route::get('/dining', DiningController::class)->name('dining');
 
+Route::get('/menu', [PublicMenuController::class, 'index'])->name('menu.index');
+Route::get('/menu/{item}/availability', [PublicMenuController::class, 'availability'])->name('menu.item.availability');
+Route::get('/menu/{item}', [PublicMenuController::class, 'show'])->name('menu.item.show');
+
 Route::get('/gallery', [GalleryController::class, 'index'])->name('gallery.index');
 Route::get('/gallery/{slug}', [GalleryController::class, 'album'])->name('gallery.album');
 
@@ -90,6 +96,7 @@ Route::get('/gallery/photo/{photo}/thumb', [MediaController::class, 'thumbnail']
 // Booking entry points (auth required to submit, but viewing the form is public).
 Route::get('/book/room/{hall}', [BookingController::class, 'createRoom'])->name('book.room');
 Route::get('/book/table/{table}', [BookingController::class, 'createTable'])->name('book.table');
+Route::get('/book/table/{table}/times', [BookingController::class, 'getTableTimes'])->name('book.table.times');
 Route::get('/schedule/slots', [BookingController::class, 'getTimeSlots'])->name('time.slots');
 
 // Public Cart & Checkout
@@ -97,6 +104,8 @@ Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
 Route::get('/services', [CartController::class, 'services'])->name('services.index');
 Route::post('/cart/add/{item}', [CartController::class, 'add'])->name('cart.add');
 Route::post('/cart/add/room/{hall}', [CartController::class, 'addHall'])->name('cart.add.room');
+Route::post('/cart/add/table/{table}', [CartController::class, 'addTable'])->name('cart.add.table');
+Route::post('/cart/add/menu-item/{item}', [CartController::class, 'addMenuItem'])->name('cart.add.menu-item');
 Route::post('/cart/add/event/{event}', [CartController::class, 'addEvent'])->name('cart.add.event');
 Route::post('/cart/remove/{item}', [CartController::class, 'remove'])->name('cart.remove');
 Route::post('/cart/checkout', [CartController::class, 'checkout'])->name('cart.checkout');
@@ -115,6 +124,8 @@ Route::middleware(['auth', 'verified', 'noindex'])->prefix('account')->name('acc
     Route::get('/bookings', [BookingController::class, 'index'])->name('bookings.index');
     Route::get('/bookings/{booking}', [BookingController::class, 'show'])->name('bookings.show');
     Route::post('/bookings/{booking}/cancel', [BookingController::class, 'cancel'])->name('bookings.cancel');
+    Route::get('/bookings/{booking}/food', [FoodOrderController::class, 'createForBooking'])->name('bookings.food.create');
+    Route::post('/bookings/{booking}/food', [FoodOrderController::class, 'storeForBooking'])->name('bookings.food.store');
 
     Route::post('/book/room/{hall}', [BookingController::class, 'storeHall'])->name('book.room.store');
     Route::post('/book/event/{event}', [BookingController::class, 'storeEvent'])->name('book.event.store');
@@ -196,6 +207,10 @@ Route::middleware(['auth', 'verified', 'noindex', 'role:admin'])->prefix('admin'
     Route::post('/bookings/{booking}/approve', [AdminBookingController::class, 'approve'])->name('bookings.approve');
     Route::post('/bookings/{booking}/reject', [AdminBookingController::class, 'reject'])->name('bookings.reject');
 
+    Route::get('/food-orders', [AdminFoodOrderController::class, 'index'])->name('food-orders.index');
+    Route::get('/food-orders/{foodOrder}', [AdminFoodOrderController::class, 'show'])->name('food-orders.show');
+    Route::post('/food-orders/{foodOrder}/status', [AdminFoodOrderController::class, 'updateStatus'])->name('food-orders.status');
+
     Route::resource('halls', HallController::class);
     Route::match(['post', 'put', 'delete'], '/halls/images/{image}', [HallController::class, 'destroyImage'])->name('halls.images.destroy');
     Route::resource('events', AdminEventController::class);
@@ -222,9 +237,17 @@ Route::middleware(['auth', 'verified', 'noindex', 'role:admin'])->prefix('admin'
     Route::post('/members/{user}/member-number', [MemberController::class, 'updateMemberNumber'])->name('members.member-number');
 
     Route::get('/menu', [MenuController::class, 'index'])->name('menu.index');
+
+    Route::get('/menu/categories/create', [MenuController::class, 'createCategory'])->name('menu.categories.create');
     Route::post('/menu/categories', [MenuController::class, 'storeCategory'])->name('menu.categories.store');
+    Route::get('/menu/categories/{category}/edit', [MenuController::class, 'editCategory'])->name('menu.categories.edit');
+    Route::put('/menu/categories/{category}', [MenuController::class, 'updateCategory'])->name('menu.categories.update');
+    Route::delete('/menu/categories/{category}', [MenuController::class, 'destroyCategory'])->name('menu.categories.destroy');
+
+    Route::get('/menu/items/create', [MenuController::class, 'createItem'])->name('menu.items.create');
     Route::post('/menu/items', [MenuController::class, 'storeItem'])->name('menu.items.store');
-    Route::patch('/menu/items/{item}', [MenuController::class, 'updateItem'])->name('menu.items.update');
+    Route::get('/menu/items/{item}/edit', [MenuController::class, 'editItem'])->name('menu.items.edit');
+    Route::put('/menu/items/{item}', [MenuController::class, 'updateItem'])->name('menu.items.update');
     Route::delete('/menu/items/{item}', [MenuController::class, 'destroyItem'])->name('menu.items.destroy');
 
     Route::get('/gallery', [AdminGalleryController::class, 'index'])->name('gallery.index');

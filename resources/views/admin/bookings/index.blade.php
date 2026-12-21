@@ -26,7 +26,11 @@
                     </p>
                     <h3 style="font-size: 22px; margin: 6px 0 4px;">
                         <a href="{{ route('admin.bookings.show', $booking) }}" style="text-decoration: none; color: inherit;">
-                            {{ $booking->bookingable?->name ?? 'Booking' }}
+                            @if ($booking->bookingable instanceof \App\Models\DiningTable)
+                                Table {{ $booking->bookingable->number }}
+                            @else
+                                {{ $booking->bookingable?->name ?? 'Booking' }}
+                            @endif
                         </a>
                     </h3>
                     <p style="color: var(--slate-600); font-size: 15px; margin: 0;">
@@ -46,6 +50,15 @@
 
             <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; padding-top: 16px; border-top: 1px solid #E0D5B8; align-items: center;">
                 <a href="{{ route('admin.bookings.show', $booking) }}" class="btn btn-navy btn-sm">View details</a>
+
+                @if ($booking->foodOrders->isNotEmpty())
+                    <a href="{{ route('admin.food-orders.index', ['booking_id' => $booking->id]) }}" class="btn btn-gold btn-sm">
+                        Food {{ Str::plural('order', $booking->foodOrders->count()) }} ({{ $booking->foodOrders->count() }}) →
+                    </a>
+                    <span style="font-size: 13px; color: var(--slate-600);">
+                        {{ $booking->foodOrders->map(fn ($foodOrder) => $foodOrder->reference.' ('.$foodOrder->status.')')->join(', ') }}
+                    </span>
+                @endif
 
                 @if ($booking->status === 'requested')
                     <form method="POST" action="{{ route('admin.bookings.approve', $booking) }}" style="display: inline;">

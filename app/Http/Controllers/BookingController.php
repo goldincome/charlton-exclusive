@@ -7,11 +7,14 @@ use App\Models\Booking;
 use App\Models\DiningTable;
 use App\Models\Event;
 use App\Models\Hall;
+use App\Models\MenuCategory;
 use App\Models\SiteHour;
 use App\Services\BookingService;
 use App\Services\PricingService;
 use App\Services\SlotManager;
+use App\Services\TableAvailability;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -21,6 +24,7 @@ class BookingController extends Controller
     public function __construct(
         private BookingService $bookings,
         private PricingService $pricing,
+        private TableAvailability $tableAvailability,
     ) {}
 
     public function index(Request $request): View
@@ -106,7 +110,80 @@ class BookingController extends Controller
 
     public function createTable(DiningTable $table): View
     {
-        return view('public.booking.table', ['table' => $table->load('category')]);
+        $table->load(['category', 'images', 'hall']);
+
+        return view('public.booking.table', [
+            'table' => $table,
+            'tablePrice' => (int) ($table->category?->standard_price ?? 0),
+            'menuCategories' => MenuCategory::query()
+                ->where('active', true)
+                ->whereHas('items', fn ($query) => $query->where('active', true))
+                ->with(['items' => fn ($query) => $query->where('active', true)])
+                ->orderBy('order')
+                ->get(),
+        ]);
+    }
+
+    public function getTableTimes(Request $request, DiningTable $table): JsonResponse
+    {
+        abort_unless($table->active, 404);
+
+        $data = $request->validate([
+            'date' => ['required', 'date', 'after_or_equal:today'],
+        ]);
+
+        $day = Carbon::parse($data['date'], 'Europe/London')->startOfDay();
+        $siteHour = SiteHour::openingHoursFor($day);
+
+        if ($siteHour && ! $siteHour->is_open) {
+            return response()->json([
+                'date' => $data['date'],
+                'is_open' => false,
+                'message' => 'The club is closed on this day. Please choose another date.',
+                'slots' => [],
+            ]);
+        }
+
+        $opens = $siteHour
+            ? Carbon::parse($day->toDateString().' '.$siteHour->opens_at, 'Europe/London')
+            : $day->copy()->setTime(8, 0);
+        $closes = $siteHour
+            ? Carbon::parse($day->toDateString().' '.$siteHour->closes_at, 'Europe/London')
+            : $day->copy()->setTime(23, 0);
+
+        $cursor = $opens->copy()->second(0);
+        $remainder = (int) $cursor->minute % 30;
+
+        if ($remainder !== 0) {
+            $cursor->addMinutes(30 - $remainder);
+        }
+
+        $slots = [];
+
+        while ($cursor->copy()->addHours(2)->lte($closes)) {
+            $startUtc = $cursor->copy()->utc();
+            $endUtc = $cursor->copy()->addHours(2)->utc();
+            $isPast = $startUtc->lte(now());
+            $clashed = ! $isPast && $this->tableAvailability->hasBookingClash($table, $startUtc, $endUtc);
+
+            $slots[] = [
+                'value' => $cursor->format('H:i'),
+                'label' => $cursor->format('g:i A'),
+                'available' => ! $isPast && ! $clashed,
+                'reason' => $isPast ? 'past' : ($clashed ? 'booked' : null),
+            ];
+
+            $cursor->addMinutes(30);
+        }
+
+        return response()->json([
+            'date' => $data['date'],
+            'is_open' => true,
+            'message' => $slots === []
+                ? 'No table sittings are available on this day.'
+                : 'Select a time — booked times are disabled.',
+            'slots' => $slots,
+        ]);
     }
 
     public function storeTable(Request $request, DiningTable $table): RedirectResponse
@@ -133,7 +210,7 @@ class BookingController extends Controller
         $this->authorize('view', $booking);
 
         return view('account.bookings.show', [
-            'booking' => $booking->load(['bookingable', 'invoices', 'user']),
+            'booking' => $booking->load(['bookingable', 'invoices', 'user', 'foodOrders.items.menuItem']),
         ]);
     }
 

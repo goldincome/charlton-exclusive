@@ -5,8 +5,11 @@ namespace App\Http\Controllers\Account;
 use App\Http\Controllers\Controller;
 use App\Models\BookableItem;
 use App\Models\CartItem;
+use App\Models\DiningTable;
 use App\Models\Event;
+use App\Models\FoodOrder;
 use App\Models\Hall;
+use App\Models\MenuItem;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Section;
@@ -14,6 +17,7 @@ use App\Models\SectionUsage;
 use App\Services\BookingService;
 use App\Services\PricingService;
 use App\Services\SectionPricingService;
+use App\Services\TableAvailability;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
@@ -25,7 +29,11 @@ use Laravel\Cashier\Cashier;
 
 class CartController extends Controller
 {
-    public function __construct(private SectionPricingService $sectionPricing, private PricingService $pricing) {}
+    public function __construct(
+        private SectionPricingService $sectionPricing,
+        private PricingService $pricing,
+        private TableAvailability $tableAvailability,
+    ) {}
 
     public function index(Request $request): View
     {
@@ -276,6 +284,334 @@ class CartController extends Controller
         return redirect()->route('cart.index')->with('status', 'Event tickets added to cart.');
     }
 
+    public function addTable(Request $request, DiningTable $table): RedirectResponse
+    {
+        abort_unless($table->active, 404);
+
+        $table->loadMissing('category');
+
+        $data = $request->validate([
+            'date' => ['required', 'date', 'after_or_equal:today'],
+            'time' => ['required', 'date_format:H:i', function (string $attribute, mixed $value, \Closure $fail): void {
+                $minute = (int) substr((string) $value, 3, 2);
+                if ($minute % 30 !== 0) {
+                    $fail('Times must be in 30-minute increments.');
+                }
+            }],
+            'guests' => ['required', 'integer', 'min:1', 'max:'.$table->capacity],
+            'notes' => ['nullable', 'string', 'max:500'],
+            'menu' => ['nullable', 'array'],
+            'menu.*' => ['nullable', 'integer', 'min:0', 'max:50'],
+        ]);
+
+        $start = Carbon::parse($data['date'].' '.$data['time'], 'Europe/London')->utc();
+        $end = $start->copy()->addHours(2);
+
+        $this->assertTableAvailable($table, $start, $end);
+
+        $menuItems = [];
+        $foodTotal = 0;
+
+        foreach (($data['menu'] ?? []) as $menuItemId => $quantity) {
+            $quantity = (int) $quantity;
+
+            if ($quantity < 1) {
+                continue;
+            }
+
+            $menuItem = MenuItem::query()
+                ->whereKey($menuItemId)
+                ->where('active', true)
+                ->first();
+
+            if (! $menuItem) {
+                continue;
+            }
+
+            $lineTotal = (int) $menuItem->price * $quantity;
+            $foodTotal += $lineTotal;
+            $menuItems[] = [
+                'id' => $menuItem->id,
+                'name' => $menuItem->name,
+                'qty' => $quantity,
+                'unit_price' => (int) $menuItem->price,
+                'line_total' => $lineTotal,
+            ];
+        }
+
+        return $this->addTableToCart(
+            $request,
+            $table,
+            $start,
+            $end,
+            $data['date'],
+            (int) $data['guests'],
+            $data['notes'] ?? null,
+            $menuItems,
+            $foodTotal,
+        );
+    }
+
+    public function addMenuItem(Request $request, MenuItem $item): RedirectResponse
+    {
+        abort_unless($item->active, 404);
+
+        $data = $request->validate([
+            'table_id' => ['required', 'integer', 'exists:dining_tables,id'],
+            'date' => ['required', 'date', 'after_or_equal:today'],
+            'time' => ['required', 'date_format:H:i', function (string $attribute, mixed $value, \Closure $fail): void {
+                $minute = (int) substr((string) $value, 3, 2);
+                if ($minute % 30 !== 0) {
+                    $fail('Times must be in 30-minute increments.');
+                }
+            }],
+            'quantity' => ['required', 'integer', 'min:1', 'max:50'],
+            'guests' => ['required', 'integer', 'min:1'],
+            'notes' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        $table = DiningTable::query()->with('category')->findOrFail($data['table_id']);
+        abort_unless($table->active, 404);
+
+        if ((int) $data['guests'] > (int) $table->capacity) {
+            throw ValidationException::withMessages([
+                'guests' => 'Table '.$table->number.' seats up to '.$table->capacity.' guests. Please choose another table or reduce the guest count.',
+            ]);
+        }
+
+        $start = Carbon::parse($data['date'].' '.$data['time'], 'Europe/London')->utc();
+        $end = $start->copy()->addHours(2);
+
+        $this->assertTableAvailable($table, $start, $end);
+
+        $quantity = (int) $data['quantity'];
+        $lineTotal = (int) $item->price * $quantity;
+
+        $menuItems = [[
+            'id' => $item->id,
+            'name' => $item->name,
+            'qty' => $quantity,
+            'unit_price' => (int) $item->price,
+            'line_total' => $lineTotal,
+        ]];
+
+        return $this->addTableToCart(
+            $request,
+            $table,
+            $start,
+            $end,
+            $data['date'],
+            (int) $data['guests'],
+            $data['notes'] ?? null,
+            $menuItems,
+            $lineTotal,
+        );
+    }
+
+    private function assertTableAvailable(DiningTable $table, Carbon $start, Carbon $end): void
+    {
+        if ($start->lte(now())) {
+            throw ValidationException::withMessages([
+                'time' => 'Please choose a future date and time.',
+            ]);
+        }
+
+        $startLondon = $start->copy()->setTimezone('Europe/London');
+        $endLondon = $end->copy()->setTimezone('Europe/London');
+
+        if (! $this->tableAvailability->isWithinOpeningHours($startLondon, $endLondon)) {
+            throw ValidationException::withMessages([
+                'time' => $this->tableAvailability->openingHoursMessage($startLondon),
+            ]);
+        }
+
+        if ($this->tableAvailability->hasBookingClash($table, $start, $end)) {
+            throw ValidationException::withMessages([
+                'table_id' => 'Table '.$table->number.' is already booked at that date and time. Please choose another table or time.',
+            ]);
+        }
+    }
+
+    /**
+     * @param  array<int, array{id: int, name: string, qty: int, unit_price: int, line_total: int}>  $menuItems
+     */
+    private function addTableToCart(
+        Request $request,
+        DiningTable $table,
+        Carbon $start,
+        Carbon $end,
+        string $bookingDate,
+        int $guests,
+        ?string $notes,
+        array $menuItems,
+        int $foodTotal,
+    ): RedirectResponse {
+        $table->loadMissing('category');
+
+        $diningSection = Section::query()->firstOrCreate(
+            ['slug' => 'dining'],
+            ['name' => 'Dining', 'type' => Section::TYPE_CART, 'access_type' => Section::ACCESS_OPEN, 'active' => true]
+        );
+
+        $tablePrice = (int) ($table->category?->standard_price ?? 0);
+
+        $bookableItem = BookableItem::query()->updateOrCreate(
+            ['source_type' => DiningTable::class, 'source_id' => $table->id],
+            [
+                'section_id' => $diningSection->id,
+                'name' => 'Table '.$table->number,
+                'description' => $table->description,
+                'price' => $tablePrice,
+                'pricing_unit' => 'flat',
+                'capacity' => $table->capacity,
+                'is_active' => true,
+            ]
+        );
+
+        $metadata = [
+            'type' => 'table',
+            'table_id' => $table->id,
+            'table_number' => $table->number,
+            'booking_date' => $bookingDate,
+            'start_time' => $start->toDateTimeString(),
+            'end_time' => $end->toDateTimeString(),
+            'guests' => $guests,
+            'notes' => $notes,
+            'menu_items' => $menuItems,
+            'table_price' => $tablePrice,
+            'food_total' => $foodTotal,
+            'price' => $tablePrice + $foodTotal,
+        ];
+
+        if ($request->user()) {
+            $existing = CartItem::query()
+                ->where('user_id', $request->user()->id)
+                ->where('bookable_item_id', $bookableItem->id)
+                ->get()
+                ->first(function (CartItem $line) use ($table, $start, $end): bool {
+                    $meta = $line->metadata ?? [];
+
+                    if (($meta['type'] ?? null) !== 'table'
+                        || (int) ($meta['table_id'] ?? 0) !== $table->id
+                        || empty($meta['start_time'])
+                        || empty($meta['end_time'])) {
+                        return false;
+                    }
+
+                    return Carbon::parse($meta['start_time'])->lt($end)
+                        && Carbon::parse($meta['end_time'])->gt($start);
+                });
+
+            if ($existing) {
+                $existing->metadata = $this->mergeTableCartMetadata(
+                    $existing->metadata ?? [],
+                    $metadata,
+                    $table,
+                    $start,
+                    $end,
+                );
+                $existing->save();
+
+                return redirect()->route('cart.index')->with('status', 'Added to your existing table in the cart.');
+            }
+
+            CartItem::query()->create([
+                'user_id' => $request->user()->id,
+                'bookable_item_id' => $bookableItem->id,
+                'quantity' => 1,
+                'metadata' => $metadata,
+            ]);
+        } else {
+            $cart = session('cart_items', []);
+            $merged = false;
+
+            foreach ($cart as $index => $line) {
+                $meta = $line['metadata'] ?? [];
+
+                if (($meta['type'] ?? null) !== 'table'
+                    || (int) ($meta['table_id'] ?? 0) !== $table->id
+                    || empty($meta['start_time'])
+                    || empty($meta['end_time'])) {
+                    continue;
+                }
+
+                if (! Carbon::parse($meta['start_time'])->lt($end) || ! Carbon::parse($meta['end_time'])->gt($start)) {
+                    continue;
+                }
+
+                $cart[$index]['metadata'] = $this->mergeTableCartMetadata($meta, $metadata, $table, $start, $end);
+                $merged = true;
+                break;
+            }
+
+            if (! $merged) {
+                $cart[] = [
+                    'bookable_item_id' => $bookableItem->id,
+                    'quantity' => 1,
+                    'metadata' => $metadata,
+                ];
+            }
+
+            session(['cart_items' => $cart]);
+        }
+
+        return redirect()->route('cart.index')->with('status', 'Table added to your cart.');
+    }
+
+    /**
+     * Merge a new table/food selection into an identical cart line (same table,
+     * same start time) or reject it when the windows merely overlap.
+     *
+     * @param  array<string, mixed>  $existing
+     * @param  array<string, mixed>  $incoming
+     * @return array<string, mixed>
+     */
+    private function mergeTableCartMetadata(array $existing, array $incoming, DiningTable $table, Carbon $start, Carbon $end): array
+    {
+        $existingStart = Carbon::parse($existing['start_time']);
+
+        if (! $existingStart->equalTo($start)) {
+            throw ValidationException::withMessages([
+                'table_id' => 'Table '.$table->number.' is already in your cart for an overlapping time. Please remove it from the cart or choose another table or time.',
+            ]);
+        }
+
+        $mergedItems = [];
+
+        foreach (array_merge($existing['menu_items'] ?? [], $incoming['menu_items'] ?? []) as $row) {
+            $id = (int) $row['id'];
+
+            if (! isset($mergedItems[$id])) {
+                $mergedItems[$id] = $row;
+
+                continue;
+            }
+
+            $quantity = (int) $mergedItems[$id]['qty'] + (int) $row['qty'];
+
+            if ($quantity > 50) {
+                throw ValidationException::withMessages([
+                    'quantity' => 'You can add at most 50 of each item for one table booking.',
+                ]);
+            }
+
+            $mergedItems[$id]['qty'] = $quantity;
+            $mergedItems[$id]['line_total'] = $quantity * (int) $mergedItems[$id]['unit_price'];
+        }
+
+        $foodTotal = collect($mergedItems)->sum('line_total');
+        $tablePrice = (int) ($incoming['table_price'] ?? $existing['table_price'] ?? 0);
+
+        $existing['menu_items'] = array_values($mergedItems);
+        $existing['food_total'] = $foodTotal;
+        $existing['table_price'] = $tablePrice;
+        $existing['price'] = $tablePrice + $foodTotal;
+        $existing['guests'] = max((int) ($existing['guests'] ?? 1), (int) ($incoming['guests'] ?? 1));
+        $existing['notes'] = filled($incoming['notes'] ?? null) ? $incoming['notes'] : ($existing['notes'] ?? null);
+
+        return $existing;
+    }
+
     public function remove(Request $request, BookableItem $item): RedirectResponse
     {
         if ($request->user()) {
@@ -305,7 +641,7 @@ class CartController extends Controller
             if (! $line->item || ! $line->item->is_active || ! $line->item->section?->active) {
                 return back()->with('status', 'One or more items are no longer available.');
             }
-            if ($line->item->section->isMembersOnly() && ! $user->canGetMemberRates()) {
+            if ($line->item->section->isMembersOnly() && ! $user->hasMemberAccess()) {
                 return back()->with('status', 'One or more items require active membership.');
             }
         }
@@ -374,6 +710,36 @@ class CartController extends Controller
                             'end' => $event->ends_at,
                             'guests' => $meta['tickets'] ?? 1,
                         ]);
+                    } elseif (($meta['type'] ?? '') === 'table') {
+                        $table = DiningTable::query()->findOrFail($meta['table_id']);
+                        $booking = app(BookingService::class)->request($user, 'table', $table->id, [
+                            'start' => Carbon::parse($meta['start_time']),
+                            'end' => Carbon::parse($meta['end_time']),
+                            'guests' => (int) ($meta['guests'] ?? 1),
+                            'notes' => $meta['notes'] ?? null,
+                        ]);
+
+                        if (! empty($meta['menu_items'])) {
+                            $foodOrder = FoodOrder::query()->create([
+                                'user_id' => $user->id,
+                                'booking_id' => $booking->id,
+                                'type' => 'personal',
+                                'status' => FoodOrder::REQUESTED,
+                                'requested_for' => $booking->start_time,
+                                'dietary_notes' => $meta['notes'] ?? null,
+                                'location' => 'Table '.$table->number,
+                                'price_locked' => (int) ($meta['food_total'] ?? 0),
+                                'expires_at' => now()->addHours(72),
+                            ]);
+
+                            foreach ($meta['menu_items'] as $row) {
+                                $foodOrder->items()->create([
+                                    'menu_item_id' => (int) $row['id'],
+                                    'quantity' => (int) $row['qty'],
+                                    'unit_price' => (int) $row['unit_price'],
+                                ]);
+                            }
+                        }
                     }
                 }
                 $totals['original_amount'] += (int) $quote['original_amount'];

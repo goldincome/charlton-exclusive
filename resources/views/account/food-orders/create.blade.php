@@ -81,12 +81,17 @@
         <div id="menu-items" style="display: grid; gap: 14px;">
             @foreach ($items as $item)
                 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; align-items: center; padding: 14px; border: 1px solid #E0D5B8; border-radius: 4px;">
-                    <div style="flex: 1;">
-                        <strong style="display: block; margin-bottom: 4px;">{{ $item->name }}</strong>
-                        @if ($item->description)
-                            <p style="font-size: 14px; color: var(--slate-600); margin: 0 0 6px;">{{ $item->description }}</p>
+                    <div style="flex: 1; display: flex; gap: 14px; align-items: flex-start;">
+                        @if ($item->image_path)
+                            <img src="{{ route('media.public', $item->image_path) }}" alt="{{ $item->name }}" style="width: 64px; height: 64px; object-fit: cover; border-radius: 4px; flex: 0 0 auto;">
                         @endif
-                        <p style="font-size: 14px; color: var(--claret-700); font-weight: 600; margin: 0;">£{{ number_format($item->price / 100, 2) }}</p>
+                        <div>
+                            <strong style="display: block; margin-bottom: 4px;">{{ $item->name }}</strong>
+                            @if ($item->description)
+                                <p style="font-size: 14px; color: var(--slate-600); margin: 0 0 6px;">{{ $item->description }}</p>
+                            @endif
+                            <p style="font-size: 14px; color: var(--claret-700); font-weight: 600; margin: 0;">£{{ number_format($item->price / 100, 2) }}</p>
+                        </div>
                     </div>
                     <div style="display: flex; gap: 10px; align-items: center;">
                         <label for="item_{{ $item->id }}_qty" class="sr-only">Quantity for {{ $item->name }}</label>

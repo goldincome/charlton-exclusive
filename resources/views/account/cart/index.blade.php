@@ -3,12 +3,23 @@
 @section('content')
 <header style="margin-bottom: 32px;">
     <h1 style="font-size: 32px; margin: 0 0 8px;">Your booking cart</h1>
-    <p style="color: var(--slate-600);">Review your selected meeting rooms and events before checking out securely via Stripe.</p>
+    <p style="color: var(--slate-600);">Review your selected tables, food, meeting rooms and events before checking out securely via Stripe.</p>
 </header>
 
 @if (session('status'))
     <div role="status" style="background: #E8F5E9; color: #1B5E20; padding: 14px 18px; border-radius: 4px; margin-bottom: 24px; border-left: 4px solid #43A047;">
         {{ session('status') }}
+    </div>
+@endif
+
+@if ($errors->any())
+    <div role="alert" style="background: #FEEBEE; color: #C62828; padding: 14px 18px; border-radius: 4px; margin-bottom: 24px; border-left: 4px solid #E53935;">
+        <p style="margin: 0 0 6px;">We could not complete your order:</p>
+        <ul style="margin: 0 0 0 18px;">
+            @foreach ($errors->all() as $error)
+                <li>{{ $error }}</li>
+            @endforeach
+        </ul>
     </div>
 @endif
 
@@ -46,14 +57,41 @@
                         <div>Event Date: <strong>{{ isset($meta['starts_at']) ? \Carbon\Carbon::parse($meta['starts_at'])->format('D, j F Y, g:i A') : '—' }}</strong></div>
                         <div>Tickets: <strong>{{ $meta['tickets'] ?? $line->quantity }}</strong></div>
                     </div>
+                @elseif (($meta['type'] ?? '') === 'table')
+                    <div style="color: var(--ink-900); font-size: 13px; display: grid; gap: 3px;">
+                        <div>Date: <strong>{{ $start ? $start->copy()->setTimezone('Europe/London')->format('D, j F Y') : '—' }}</strong></div>
+                        <div>Time: <strong>{{ $start ? $start->copy()->setTimezone('Europe/London')->format('g:i A') : '' }} – {{ $end ? $end->copy()->setTimezone('Europe/London')->format('g:i A') : '' }}</strong></div>
+                        <div>Guests: <strong>{{ $meta['guests'] ?? 1 }}</strong></div>
+                        <div>Table: <strong>£{{ number_format(((int) ($meta['table_price'] ?? 0)) / 100, 2) }}</strong></div>
+                        @if (!empty($meta['menu_items']))
+                            <div style="margin-top: 6px; color: var(--slate-600);">
+                                <span style="display: block; font-weight: 600; color: var(--ink-900); margin-bottom: 2px;">Food &amp; drink:</span>
+                                @foreach ($meta['menu_items'] as $foodLine)
+                                    <span style="display: block;">{{ $foodLine['qty'] }} × {{ $foodLine['name'] }} — £{{ number_format(((int) $foodLine['line_total']) / 100, 2) }}</span>
+                                @endforeach
+                            </div>
+                        @endif
+                        @if (!empty($meta['notes']))
+                            <div style="color: var(--slate-600); font-style: italic;">Notes: "{{ $meta['notes'] }}"</div>
+                        @endif
+                    </div>
                 @else
                     <p style="color: var(--slate-600); font-size: 13px; margin: 0;">Quantity: {{ $line->quantity }}</p>
                 @endif
             </div>
             <div style="text-align:right;">
-                <div style="font-size: 13px; color: var(--slate-600); margin-bottom: 2px;">
-                    £{{ number_format($unitPrice / 100, 2) }} × {{ $hours }} {{ (($meta['type'] ?? '') === 'hall') ? Str::plural('hr', $hours) : Str::plural('ticket', $hours) }}
-                </div>
+                @if (($meta['type'] ?? '') === 'table')
+                    <div style="font-size: 13px; color: var(--slate-600); margin-bottom: 2px;">
+                        Table £{{ number_format(((int) ($meta['table_price'] ?? 0)) / 100, 2) }}
+                        @if (!empty($meta['food_total']))
+                            + food £{{ number_format(((int) $meta['food_total']) / 100, 2) }}
+                        @endif
+                    </div>
+                @else
+                    <div style="font-size: 13px; color: var(--slate-600); margin-bottom: 2px;">
+                        £{{ number_format($unitPrice / 100, 2) }} × {{ $hours }} {{ (($meta['type'] ?? '') === 'hall') ? Str::plural('hr', $hours) : Str::plural('ticket', $hours) }}
+                    </div>
+                @endif
                 <div style="font-size: 18px; font-weight: 600; color: var(--claret-700); margin-bottom: 8px;">£{{ number_format($linePrice / 100, 2) }}</div>
                 <form method="POST" action="{{ route('cart.remove', $line->item) }}">
                     @csrf
@@ -64,8 +102,9 @@
     @empty
         <div style="text-align: center; padding: 32px 0;">
             <p style="color:var(--slate-600); margin: 0 0 16px;">Your cart is empty.</p>
-            <div style="display: flex; justify-content: center; gap: 12px;">
-                <a href="{{ route('rooms.index') }}" class="btn btn-navy">Browse meeting rooms</a>
+            <div style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;">
+                <a href="{{ route('dining') }}" class="btn btn-navy">Browse dining tables</a>
+                <a href="{{ route('rooms.index') }}" class="btn btn-line-dark">Browse meeting rooms</a>
                 <a href="{{ route('events.index') }}" class="btn btn-line-dark">Browse events</a>
             </div>
         </div>

@@ -18,6 +18,8 @@ class DatabaseSeeder extends Seeder
             VatRateSeeder::class,
             MembershipDataSeeder::class,
             HallSeeder::class,
+            TableSeeder::class,
+            MenuSeeder::class,
             FaqSeeder::class,
         ]);
 

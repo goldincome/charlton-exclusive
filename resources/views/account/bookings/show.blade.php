@@ -1,9 +1,19 @@
 @extends('layouts.panel', ['title' => 'Booking details'])
 
 @section('content')
+@php
+    $isDiningTable = $booking->bookingable_type === \App\Models\DiningTable::class;
+    $canOrderFood = $isDiningTable
+        && ! in_array($booking->status, ['cancelled', 'rejected', 'expired', 'no_show'], true)
+        && $booking->start_time->isFuture();
+    $bookingTitle = $isDiningTable
+        ? 'Table '.($booking->bookingable?->number ?? $booking->bookingable_id)
+        : ($booking->bookingable?->name ?? 'Booking');
+@endphp
+
 <header style="margin-bottom: 32px;">
     <a href="{{ route('account.bookings.index') }}" class="link-claret" style="font-size: 14px;">← Back to bookings</a>
-    <h1 style="font-size: 32px; margin: 12px 0 8px;">{{ $booking->bookingable?->name ?? 'Booking' }}</h1>
+    <h1 style="font-size: 32px; margin: 12px 0 8px;">{{ $bookingTitle }}</h1>
     <p style="color: var(--slate-600);">Ref: {{ $booking->reference }}</p>
 </header>
 
@@ -92,6 +102,47 @@
                 </div>
             </div>
         @endif
+
+        @if ($booking->foodOrders->isNotEmpty())
+            <div class="card-light">
+                <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: center; margin-bottom: 16px;">
+                    <h2 style="font-size: 22px; margin: 0;">Food &amp; drink for this {{ $isDiningTable ? 'table' : 'booking' }}</h2>
+                    @if ($canOrderFood)
+                        <a href="{{ route('account.bookings.food.create', $booking) }}" class="btn btn-navy btn-sm">Add more items</a>
+                    @endif
+                </div>
+
+                <div style="display: grid; gap: 16px;">
+                    @foreach ($booking->foodOrders as $foodOrder)
+                        <div style="border: 1px solid #E0D5B8; border-radius: 4px; padding: 14px; background: #fff;">
+                            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center; margin-bottom: 10px;">
+                                <div>
+                                    <a href="{{ route('account.food-orders.show', $foodOrder) }}" class="link-claret" style="font-weight: 600;">{{ $foodOrder->reference }}</a>
+                                    <span style="font-size: 13px; color: var(--slate-600);">· {{ $foodOrder->requested_for->format('D j M Y, H:i') }}</span>
+                                </div>
+                                <span class="badge badge-{{ in_array($foodOrder->status, ['confirmed', 'fulfilled'], true) ? 'green' : 'gold' }}">{{ ucfirst($foodOrder->status) }}</span>
+                            </div>
+
+                            <div style="display: grid; gap: 6px; font-size: 14px;">
+                                @foreach ($foodOrder->items as $foodItem)
+                                    <div style="display: flex; justify-content: space-between; gap: 12px;">
+                                        <span>{{ $foodItem->quantity }} × {{ $foodItem->menuItem?->name ?? 'Menu item' }}</span>
+                                        <span>£{{ number_format(($foodItem->unit_price * $foodItem->quantity) / 100, 2) }}</span>
+                                    </div>
+                                @endforeach
+                            </div>
+
+                            @if ($foodOrder->price_locked)
+                                <div style="display: flex; justify-content: space-between; gap: 12px; margin-top: 10px; padding-top: 10px; border-top: 1px solid #E0D5B8; font-weight: 600;">
+                                    <span>Total</span>
+                                    <span style="color: var(--claret-700);">£{{ number_format($foodOrder->price_locked / 100, 2) }}</span>
+                                </div>
+                            @endif
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        @endif
     </div>
 
     <aside>
@@ -102,6 +153,15 @@
                 @php $unpaid = $booking->invoices->where('status', 'unpaid')->first(); @endphp
                 <p style="color: var(--mist-300); margin-bottom: 16px;">Payment due to confirm your booking.</p>
                 <a href="{{ route('account.invoices.show', $unpaid) }}" class="btn btn-gold" style="width: 100%; margin-bottom: 12px;">Pay now</a>
+            @endif
+
+            @if ($isDiningTable)
+                @if ($canOrderFood)
+                    <p style="color: var(--mist-300); margin-bottom: 12px; font-size: 14px;">Pre-order more food and drink for this table. The club will confirm your order.</p>
+                    <a href="{{ route('account.bookings.food.create', $booking) }}" class="btn btn-gold" style="width: 100%; margin-bottom: 12px;">Add food to this table</a>
+                @else
+                    <p style="color: var(--mist-300); margin-bottom: 12px; font-size: 14px;">Food can no longer be added to this booking.</p>
+                @endif
             @endif
 
             @can('cancel', $booking)
