@@ -13,8 +13,8 @@ use App\Models\MenuItem;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Section;
-use App\Models\SectionUsage;
 use App\Services\BookingService;
+use App\Services\OrderPaymentService;
 use App\Services\PricingService;
 use App\Services\SectionPricingService;
 use App\Services\TableAvailability;
@@ -24,6 +24,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Laravel\Cashier\Cashier;
 
@@ -300,6 +301,7 @@ class CartController extends Controller
             }],
             'guests' => ['required', 'integer', 'min:1', 'max:'.$table->capacity],
             'notes' => ['nullable', 'string', 'max:500'],
+            'food_item_id' => ['nullable', 'integer', 'exists:menu_items,id'],
             'menu' => ['nullable', 'array'],
             'menu.*' => ['nullable', 'integer', 'min:0', 'max:50'],
         ]);
@@ -312,6 +314,32 @@ class CartController extends Controller
         $menuItems = [];
         $foodTotal = 0;
 
+        // Food is optional and limited to a single dish at quantity 1; it is
+        // chosen via food_item_id, never via the drinks quantity fields.
+        if (! empty($data['food_item_id'] ?? null)) {
+            $foodItem = MenuItem::query()
+                ->with('category')
+                ->whereKey($data['food_item_id'])
+                ->where('active', true)
+                ->first();
+
+            if (! $foodItem || ! $foodItem->category?->isFood()) {
+                throw ValidationException::withMessages([
+                    'food_item_id' => 'Please choose one available dish from the Food menu, or leave food unselected.',
+                ]);
+            }
+
+            $menuItems[] = [
+                'id' => $foodItem->id,
+                'name' => $foodItem->name,
+                'qty' => 1,
+                'unit_price' => (int) $foodItem->price,
+                'line_total' => (int) $foodItem->price,
+                'category_name' => $foodItem->category->name,
+            ];
+            $foodTotal += (int) $foodItem->price;
+        }
+
         foreach (($data['menu'] ?? []) as $menuItemId => $quantity) {
             $quantity = (int) $quantity;
 
@@ -320,12 +348,19 @@ class CartController extends Controller
             }
 
             $menuItem = MenuItem::query()
+                ->with('category')
                 ->whereKey($menuItemId)
                 ->where('active', true)
                 ->first();
 
             if (! $menuItem) {
                 continue;
+            }
+
+            if ($menuItem->category?->isFood()) {
+                throw ValidationException::withMessages([
+                    'menu' => 'Please choose only one food item, at quantity 1, using the Food options above.',
+                ]);
             }
 
             $lineTotal = (int) $menuItem->price * $quantity;
@@ -336,6 +371,7 @@ class CartController extends Controller
                 'qty' => $quantity,
                 'unit_price' => (int) $menuItem->price,
                 'line_total' => $lineTotal,
+                'category_name' => $menuItem->category?->name,
             ];
         }
 
@@ -393,6 +429,7 @@ class CartController extends Controller
             'qty' => $quantity,
             'unit_price' => (int) $item->price,
             'line_total' => $lineTotal,
+            'category_name' => $item->category?->name,
         ]];
 
         return $this->addTableToCart(
@@ -646,7 +683,9 @@ class CartController extends Controller
             }
         }
 
-        $order = DB::transaction(function () use ($user, $cart) {
+        $stripeSectionQuotes = [];
+
+        $order = DB::transaction(function () use ($user, $cart, &$stripeSectionQuotes) {
             $planId = $user->membership?->plan_id ?: $user->membership?->membership_category_id;
             $totals = ['original_amount' => 0, 'discount_amount' => 0, 'final_amount' => 0];
             $primarySectionId = $cart->first()->item->section_id;
@@ -674,6 +713,7 @@ class CartController extends Controller
                     return (int) $line->item->price * (int) $line->quantity;
                 });
                 $quote = $this->sectionPricing->quote($user, $section, $subtotal);
+                $stripeSectionQuotes[(int) $sectionId] = $quote;
                 if (! ($quote['allowed'] ?? true)) {
                     throw ValidationException::withMessages(['cart' => $quote['reason'] ?? 'Unable to price cart.']);
                 }
@@ -683,21 +723,11 @@ class CartController extends Controller
                     $lineOriginal = isset($meta['price']) ? (int) $meta['price'] : (int) $line->item->price * (int) $line->quantity;
                     $lineFinal = (int) round($lineOriginal * $ratio);
 
-                    OrderItem::query()->create([
-                        'order_id' => $order->id,
-                        'bookable_item_id' => $line->bookable_item_id,
-                        'section_id' => $line->item->section_id,
-                        'name' => $line->item->name,
-                        'unit_price' => (int) $line->item->price,
-                        'quantity' => (int) $line->quantity,
-                        'original_amount' => $lineOriginal,
-                        'discount_amount' => max(0, $lineOriginal - $lineFinal),
-                        'final_amount' => $lineFinal,
-                    ]);
+                    $booking = null;
 
                     if (($meta['type'] ?? '') === 'hall') {
                         $hall = Hall::query()->findOrFail($meta['hall_id']);
-                        app(BookingService::class)->request($user, 'hall', $hall->id, [
+                        $booking = app(BookingService::class)->request($user, 'hall', $hall->id, [
                             'start' => Carbon::parse($meta['start_time']),
                             'end' => Carbon::parse($meta['end_time']),
                             'guests' => $meta['guests'] ?? 1,
@@ -705,7 +735,7 @@ class CartController extends Controller
                         ]);
                     } elseif (($meta['type'] ?? '') === 'event') {
                         $event = Event::query()->findOrFail($meta['event_id']);
-                        app(BookingService::class)->request($user, 'event', $event->id, [
+                        $booking = app(BookingService::class)->request($user, 'event', $event->id, [
                             'start' => $event->starts_at,
                             'end' => $event->ends_at,
                             'guests' => $meta['tickets'] ?? 1,
@@ -741,6 +771,19 @@ class CartController extends Controller
                             }
                         }
                     }
+
+                    OrderItem::query()->create([
+                        'order_id' => $order->id,
+                        'bookable_item_id' => $line->bookable_item_id,
+                        'booking_id' => $booking?->id,
+                        'section_id' => $line->item->section_id,
+                        'name' => $line->item->name,
+                        'unit_price' => (int) $line->item->price,
+                        'quantity' => (int) $line->quantity,
+                        'original_amount' => $lineOriginal,
+                        'discount_amount' => max(0, $lineOriginal - $lineFinal),
+                        'final_amount' => $lineFinal,
+                    ]);
                 }
                 $totals['original_amount'] += (int) $quote['original_amount'];
                 $totals['discount_amount'] += (int) $quote['discount_amount'];
@@ -761,23 +804,7 @@ class CartController extends Controller
         session()->forget('cart_items');
 
         if ((int) $order->final_amount <= 0) {
-            $order->update(['status' => 'paid']);
-            foreach ($order->items as $item) {
-                SectionUsage::query()->updateOrCreate(
-                    ['usable_type' => Order::class, 'usable_id' => $order->id, 'section_id' => (int) $item->section_id],
-                    [
-                        'user_id' => $user->id,
-                        'plan_id' => $order->plan_id,
-                        'original_amount' => (int) $item->original_amount,
-                        'discount_amount' => (int) $item->discount_amount,
-                        'final_amount' => (int) $item->final_amount,
-                        'discount_type' => $order->discount_type,
-                        'discount_value' => (int) $order->discount_value,
-                        'used_at' => now(),
-                        'metadata' => ['reference' => $order->reference],
-                    ]
-                );
-            }
+            app(OrderPaymentService::class)->fulfillPaidOrder($order);
 
             return redirect()->route('cart.index')->with('status', 'Order confirmed (no payment required).');
         }
@@ -789,14 +816,7 @@ class CartController extends Controller
         $session = Cashier::stripe()->checkout->sessions->create([
             'mode' => 'payment',
             'customer_email' => $user->email,
-            'line_items' => [[
-                'price_data' => [
-                    'currency' => 'gbp',
-                    'product_data' => ['name' => 'Section order '.$order->reference],
-                    'unit_amount' => (int) $order->final_amount,
-                ],
-                'quantity' => 1,
-            ]],
+            'line_items' => $this->stripeLineItems($order, $cart, $stripeSectionQuotes),
             'success_url' => route('cart.success').'?session_id={CHECKOUT_SESSION_ID}&order='.$order->id,
             'cancel_url' => route('cart.index'),
             'metadata' => ['type' => 'order', 'order_id' => (string) $order->id],
@@ -807,8 +827,216 @@ class CartController extends Controller
         return redirect($session->url);
     }
 
+    /**
+     * Build detailed Stripe Checkout line items mirroring the cart: the table
+     * itself plus each food/drink item, hall hours and event tickets, each
+     * with date/time/guest details. Section discounts from checkout are
+     * allocated across the components so the amounts sum exactly to the
+     * order total, with any rounding difference absorbed by the largest
+     * component in the section.
+     *
+     * @param  array<int, array<string, mixed>>  $sectionQuotes
+     * @return array<int, array{price_data: array{currency: string, product_data: array<string, string>, unit_amount: int}, quantity: int}>
+     */
+    private function stripeLineItems(Order $order, Collection $cart, array $sectionQuotes): array
+    {
+        $fallback = [[
+            'price_data' => [
+                'currency' => 'gbp',
+                'product_data' => ['name' => 'Section order '.$order->reference],
+                'unit_amount' => (int) $order->final_amount,
+            ],
+            'quantity' => 1,
+        ]];
+
+        /** @var array<int, array<int, array{name: string, description: string, quantity: int, amount: int}>> $componentsBySection */
+        $componentsBySection = [];
+
+        foreach ($cart as $line) {
+            $meta = $line->metadata ?? [];
+            $type = (string) ($meta['type'] ?? '');
+            $sectionId = (int) ($line->item?->section_id ?? 0);
+            $components = [];
+
+            if ($type === 'table') {
+                $tableName = (string) ($line->item?->name ?: 'Table');
+                $start = isset($meta['start_time']) ? Carbon::parse($meta['start_time'])->setTimezone('Europe/London') : null;
+
+                $when = collect([
+                    $start?->format('D, j F Y'),
+                    $start?->format('g:i A'),
+                    isset($meta['guests']) ? ((int) $meta['guests']).' '.Str::plural('guest', (int) $meta['guests']) : null,
+                    ! empty($meta['notes']) ? 'Notes: '.$meta['notes'] : null,
+                ])->filter()->implode(' · ');
+
+                $components[] = [
+                    'name' => $tableName,
+                    'description' => $when,
+                    'quantity' => 1,
+                    'amount' => (int) ($meta['table_price'] ?? 0),
+                ];
+
+                foreach (($meta['menu_items'] ?? []) as $row) {
+                    $category = filled($row['category_name'] ?? null) ? $row['category_name'].' for '.$tableName : 'For '.$tableName;
+
+                    $components[] = [
+                        'name' => (string) ($row['name'] ?? 'Menu item'),
+                        'description' => $category,
+                        'quantity' => max(1, (int) ($row['qty'] ?? 1)),
+                        'amount' => (int) ($row['line_total'] ?? ((int) ($row['unit_price'] ?? 0) * (int) ($row['qty'] ?? 1))),
+                    ];
+                }
+            } elseif ($type === 'hall') {
+                $slotSelections = $meta['slot_selections'] ?? [];
+                $start = isset($meta['start_time']) ? Carbon::parse($meta['start_time']) : null;
+                $end = isset($meta['end_time']) ? Carbon::parse($meta['end_time']) : null;
+                $hours = max(1, (int) $line->quantity);
+
+                $when = collect([
+                    isset($meta['booking_date']) ? Carbon::parse($meta['booking_date'])->format('D, j F Y') : null,
+                    ! empty($slotSelections)
+                        ? implode(', ', array_map(strval(...), $slotSelections))
+                        : (($start && $end) ? $start->format('g:i A').' – '.$end->format('g:i A') : null),
+                    $hours.' '.Str::plural('hour', $hours),
+                    isset($meta['guests']) ? ((int) $meta['guests']).' '.Str::plural('guest', (int) $meta['guests']) : null,
+                    ! empty($meta['notes']) ? 'Notes: '.$meta['notes'] : null,
+                ])->filter()->implode(' · ');
+
+                $components[] = [
+                    'name' => (string) ($line->item?->name ?: 'Meeting room'),
+                    'description' => $when,
+                    'quantity' => $hours,
+                    'amount' => isset($meta['price']) ? (int) $meta['price'] : (int) ($line->item?->price ?? 0) * $hours,
+                ];
+            } elseif ($type === 'event') {
+                $tickets = max(1, (int) ($meta['tickets'] ?? $line->quantity));
+
+                $when = collect([
+                    isset($meta['starts_at']) ? Carbon::parse($meta['starts_at'])->format('D, j F Y, g:i A') : null,
+                    $tickets.' '.Str::plural('ticket', $tickets),
+                ])->filter()->implode(' · ');
+
+                $components[] = [
+                    'name' => (string) ($line->item?->name ?: 'Event ticket'),
+                    'description' => $when,
+                    'quantity' => $tickets,
+                    'amount' => isset($meta['price']) ? (int) $meta['price'] : (int) ($line->item?->price ?? 0) * $tickets,
+                ];
+            } else {
+                $quantity = max(1, (int) $line->quantity);
+
+                $components[] = [
+                    'name' => (string) ($line->item?->name ?: 'Item'),
+                    'description' => $line->item?->relationLoaded('section') ? (string) ($line->item->section?->name ?? '') : '',
+                    'quantity' => $quantity,
+                    'amount' => isset($meta['price']) ? (int) $meta['price'] : (int) ($line->item?->price ?? 0) * $quantity,
+                ];
+            }
+
+            $componentsBySection[$sectionId] = array_merge($componentsBySection[$sectionId] ?? [], $components);
+        }
+
+        $lineItems = [];
+        $total = 0;
+
+        foreach ($sectionQuotes as $sectionId => $quote) {
+            $components = $componentsBySection[(int) $sectionId] ?? [];
+
+            if ($components === []) {
+                continue;
+            }
+
+            $finalAmount = (int) ($quote['final_amount'] ?? 0);
+            $rawTotal = array_sum(array_column($components, 'amount'));
+            $ratio = $rawTotal > 0 ? $finalAmount / $rawTotal : 1;
+
+            foreach ($components as $index => $component) {
+                $components[$index]['final_amount'] = (int) round($component['amount'] * $ratio);
+            }
+
+            $difference = $finalAmount - array_sum(array_column($components, 'final_amount'));
+
+            if ($difference !== 0) {
+                $largestIndex = 0;
+
+                foreach ($components as $index => $component) {
+                    if ($component['amount'] > $components[$largestIndex]['amount']) {
+                        $largestIndex = $index;
+                    }
+                }
+
+                $components[$largestIndex]['final_amount'] += $difference;
+            }
+
+            foreach ($components as $component) {
+                $componentFinal = (int) $component['final_amount'];
+
+                if ($componentFinal <= 0) {
+                    continue;
+                }
+
+                $quantity = max(1, (int) $component['quantity']);
+                $name = $component['name'];
+
+                if ($quantity > 1 && $componentFinal % $quantity === 0) {
+                    $stripeQuantity = $quantity;
+                    $unitAmount = intdiv($componentFinal, $quantity);
+                } elseif ($quantity > 1) {
+                    $stripeQuantity = 1;
+                    $unitAmount = $componentFinal;
+                    $name = $quantity.' × '.$name;
+                } else {
+                    $stripeQuantity = 1;
+                    $unitAmount = $componentFinal;
+                }
+
+                $productData = ['name' => Str::limit(trim($name), 250, '')];
+
+                if (filled($component['description'])) {
+                    $productData['description'] = Str::limit($component['description'], 600, '');
+                }
+
+                $lineItems[] = [
+                    'price_data' => [
+                        'currency' => 'gbp',
+                        'product_data' => $productData,
+                        'unit_amount' => $unitAmount,
+                    ],
+                    'quantity' => $stripeQuantity,
+                ];
+                $total += $unitAmount * $stripeQuantity;
+            }
+        }
+
+        if ($lineItems === [] || $total !== (int) $order->final_amount) {
+            return $fallback;
+        }
+
+        return $lineItems;
+    }
+
     public function success(Request $request): RedirectResponse
     {
+        $sessionId = (string) $request->query('session_id', '');
+        $orderId = $request->integer('order');
+
+        if ($sessionId !== '' && $orderId > 0 && $request->user() && config('cashier.secret')) {
+            try {
+                $session = Cashier::stripe()->checkout->sessions->retrieve($sessionId);
+                $sessionOrderId = (int) ($session->metadata->order_id ?? 0);
+
+                if (($session->payment_status ?? null) === 'paid' && $sessionOrderId === $orderId) {
+                    $order = Order::query()->whereKey($orderId)->where('user_id', $request->user()->id)->first();
+
+                    if ($order) {
+                        app(OrderPaymentService::class)->fulfillPaidOrder($order, $session->id ?? $sessionId);
+                    }
+                }
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
+
         return redirect()->route('cart.index')->with('status', 'Thank you. Your payment is being confirmed.');
     }
 

@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Public;
 use App\Http\Controllers\Controller;
 use App\Models\CartItem;
 use App\Models\DiningTable;
-use App\Models\MenuCategory;
 use App\Models\MenuItem;
 use App\Services\TableAvailability;
 use Illuminate\Contracts\View\View;
@@ -16,27 +15,6 @@ use Illuminate\Support\Carbon;
 class MenuController extends Controller
 {
     public function __construct(private TableAvailability $availability) {}
-
-    public function index(): View
-    {
-        $categories = MenuCategory::query()
-            ->where('active', true)
-            ->whereHas('items', fn ($query) => $query->where('active', true))
-            ->with([
-                'items' => fn ($query) => $query
-                    ->where('active', true)
-                    ->orderBy('name')
-                    ->with('allergenFlags'),
-            ])
-            ->orderBy('order')
-            ->orderBy('name')
-            ->get();
-
-        return view('public.menu.index', [
-            'categories' => $categories,
-            'allergens' => MenuItem::ALLERGENS,
-        ]);
-    }
 
     public function show(MenuItem $item): View
     {

@@ -8,15 +8,13 @@
     </div>
     <div style="display: flex; gap: 10px; flex-wrap: wrap;">
         <a href="{{ route('dining') }}" class="btn btn-line-dark" target="_blank" rel="noopener">View public menu</a>
-        <a href="{{ route('admin.menu.categories.create') }}" class="btn btn-line-dark">Add category</a>
         <a href="{{ route('admin.menu.items.create') }}" class="btn btn-navy">Add menu item</a>
     </div>
 </header>
 
 @if ($categories->isEmpty())
     <div class="card-light" style="text-align: center; padding: 40px 24px;">
-        <p style="color: var(--slate-600); margin: 0 0 18px;">No menu categories yet. Create a category first, then add items to it.</p>
-        <a href="{{ route('admin.menu.categories.create') }}" class="btn btn-navy">Create your first category</a>
+        <p style="color: var(--slate-600); margin: 0;">The Food and Drinks menu categories are not set up yet. Run the menu migration or seeder to create them.</p>
     </div>
 @else
     @foreach ($categories as $category)
@@ -26,17 +24,16 @@
                     <h2 style="font-size: 22px; margin: 0 0 6px;">{{ $category->name }}</h2>
                     <p style="margin: 0; font-size: 13px; color: var(--slate-600);">
                         Order: {{ $category->order }} &middot; {{ $category->items->count() }} {{ \Illuminate\Support\Str::plural('item', $category->items->count()) }}
+                        @if ($category->isFood())
+                            &middot; Customers choose one food item (quantity 1, optional) when ordering a table
+                        @elseif ($category->isDrinks())
+                            &middot; Customers may add any quantity of drinks when ordering a table
+                        @endif
                     </p>
                 </div>
                 <div style="display: flex; gap: 14px; align-items: center; flex-wrap: wrap;">
                     <span class="badge badge-{{ $category->active ? 'green' : 'gold' }}">{{ $category->active ? 'Active' : 'Inactive' }}</span>
                     <a href="{{ route('admin.menu.items.create', ['menu_category_id' => $category->id]) }}" class="link-claret">Add item</a>
-                    <a href="{{ route('admin.menu.categories.edit', $category) }}" class="link-claret">Edit</a>
-                    <form method="POST" action="{{ route('admin.menu.categories.destroy', $category) }}" onsubmit="return confirm('Delete this category? Items must be removed first.');" style="display: inline;">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" style="background: none; border: none; cursor: pointer; font: inherit; color: #c5221f; padding: 0;">Delete</button>
-                    </form>
                 </div>
             </div>
 

@@ -28,44 +28,8 @@ class MenuController extends Controller
         ]);
     }
 
-    public function createCategory(): View
-    {
-        return view('admin.menu.category-form', [
-            'category' => new MenuCategory(['active' => true]),
-        ]);
-    }
-
-    public function storeCategory(Request $request): RedirectResponse
-    {
-        MenuCategory::query()->create($this->validatedCategory($request));
-
-        return redirect()->route('admin.menu.index')->with('status', 'Menu category created.');
-    }
-
-    public function editCategory(MenuCategory $category): View
-    {
-        return view('admin.menu.category-form', [
-            'category' => $category,
-        ]);
-    }
-
-    public function updateCategory(Request $request, MenuCategory $category): RedirectResponse
-    {
-        $category->update($this->validatedCategory($request));
-
-        return redirect()->route('admin.menu.index')->with('status', 'Menu category updated.');
-    }
-
-    public function destroyCategory(MenuCategory $category): RedirectResponse
-    {
-        if ($category->items()->exists()) {
-            return back()->with('status', 'Move or delete the items in "'.$category->name.'" before deleting the category.');
-        }
-
-        $category->delete();
-
-        return back()->with('status', 'Menu category deleted.');
-    }
+    // Menu categories are locked to Food and Drinks (see the merge migration
+    // and MenuCategory::FOOD / ::DRINKS); only items can be managed here.
 
     public function createItem(Request $request): View
     {
@@ -149,24 +113,6 @@ class MenuController extends Controller
         $item->delete();
 
         return back()->with('status', 'Menu item removed.');
-    }
-
-    /**
-     * @return array{name: string, order: int, active: bool}
-     */
-    private function validatedCategory(Request $request): array
-    {
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:120'],
-            'order' => ['nullable', 'integer', 'min:0'],
-            'active' => ['boolean'],
-        ]);
-
-        return [
-            'name' => $data['name'],
-            'order' => (int) ($data['order'] ?? 0),
-            'active' => $request->boolean('active'),
-        ];
     }
 
     /**

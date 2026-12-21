@@ -47,7 +47,7 @@
                 <a href="{{ route('admin.bookings.show', $booking) }}" class="card-light" style="display: block; background: #fff; border: 1px solid #E0D5B8; text-decoration: none; color: inherit;">
                     <p style="font-size: 13px; color: var(--claret-700); margin-bottom: 4px;">{{ $booking->start_time->format('j M, H:i') }}</p>
                     <p style="font-weight: 600; margin: 0;">{{ $booking->user->name }}</p>
-                    <p style="font-size: 14px; color: var(--slate-600); margin: 4px 0 0;">{{ $booking->bookingable?->name }}</p>
+                    <p style="font-size: 14px; color: var(--slate-600); margin: 4px 0 0;">{{ $booking->bookingableName() }}</p>
                 </a>
             @empty
                 <p style="color: var(--slate-600);">No recent bookings.</p>

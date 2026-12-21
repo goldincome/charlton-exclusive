@@ -211,7 +211,7 @@ class AdminFoodOrderTest extends TestCase
     private function makeFoodOrder(?Booking $booking = null, string $status = FoodOrder::REQUESTED, string $reference = 'FO-TEST001', ?string $location = 'Table TBL-07'): FoodOrder
     {
         $category = MenuCategory::query()->firstOrCreate(
-            ['name' => 'Mains'],
+            ['name' => 'Food'],
             ['order' => 1, 'active' => true]
         );
 

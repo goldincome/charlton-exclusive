@@ -58,7 +58,7 @@
                     <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; align-items: center;">
                         <div>
                             <p class="eyebrow" style="font-size: 12px; color: var(--claret-700);">{{ $booking->start_time->format('D j M Y, H:i') }}</p>
-                            <h3 style="font-size: 20px; margin: 6px 0;">{{ $booking->bookingable?->name ?? 'Booking' }}</h3>
+                            <h3 style="font-size: 20px; margin: 6px 0;">{{ $booking->bookingableName() }}</h3>
                             <p style="color: var(--slate-600); font-size: 14px;">{{ $booking->guests }} {{ Str::plural('guest', $booking->guests) }} · {{ ucfirst($booking->status) }}</p>
                         </div>
                         <span class="link-claret">View →</span>

@@ -15,8 +15,7 @@
 
 @if ($categories->isEmpty())
     <div class="card-light" style="max-width: 600px;">
-        <p style="color: var(--slate-600); margin: 0 0 18px;">You need a menu category before adding items.</p>
-        <a href="{{ route('admin.menu.categories.create') }}" class="btn btn-navy">Create a category</a>
+        <p style="color: var(--slate-600); margin: 0;">The Food and Drinks menu categories are not set up yet. Run the menu migration or seeder to create them.</p>
     </div>
 @else
     <div class="card-light" style="max-width: 640px;">

@@ -23,23 +23,14 @@ class AdminMenuManagementTest extends TestCase
         Role::firstOrCreate(['name' => 'admin']);
     }
 
-    public function test_admin_can_create_category_and_item_with_price(): void
+    public function test_admin_can_create_item_with_price_in_food_category(): void
     {
         $this->actingAs($this->admin());
 
-        $this->post(route('admin.menu.categories.store'), [
-            'name' => 'Starters',
-            'order' => 1,
-            'active' => '1',
-        ])->assertRedirect(route('admin.menu.index'));
-
-        $this->assertDatabaseHas('menu_categories', [
-            'name' => 'Starters',
-            'order' => 1,
-            'active' => true,
-        ]);
-
-        $category = MenuCategory::query()->firstOrFail();
+        $category = MenuCategory::query()->firstOrCreate(
+            ['name' => 'Food'],
+            ['order' => 1, 'active' => true]
+        );
 
         $this->post(route('admin.menu.items.store'), [
             'menu_category_id' => $category->id,
@@ -70,18 +61,16 @@ class AdminMenuManagementTest extends TestCase
 
         $this->get(route('admin.menu.index'))
             ->assertOk()
-            ->assertSee('Mains')
+            ->assertSee('Food')
             ->assertSee('House Burger');
 
-        $this->get(route('admin.menu.categories.create'))->assertOk();
-        $this->get(route('admin.menu.categories.edit', $item->category))->assertOk();
         $this->get(route('admin.menu.items.create'))->assertOk();
         $this->get(route('admin.menu.items.edit', $item))->assertOk();
     }
 
     public function test_created_item_appears_on_public_dining_page(): void
     {
-        $category = MenuCategory::query()->create(['name' => 'Mains', 'order' => 1, 'active' => true]);
+        $category = MenuCategory::query()->firstOrCreate(['name' => 'Food'], ['order' => 1, 'active' => true]);
         MenuItem::query()->create([
             'menu_category_id' => $category->id,
             'name' => 'Chargrilled Sirloin',
@@ -93,7 +82,7 @@ class AdminMenuManagementTest extends TestCase
         $response = $this->get(route('dining'));
 
         $response->assertOk();
-        $response->assertSee('Mains');
+        $response->assertSee('Food');
         $response->assertSee('Chargrilled Sirloin');
         $response->assertSee('28-day aged beef.');
         $response->assertSee('£24.50');
@@ -101,7 +90,7 @@ class AdminMenuManagementTest extends TestCase
 
     public function test_inactive_items_and_categories_are_hidden_from_public_menu(): void
     {
-        $category = MenuCategory::query()->create(['name' => 'Mains', 'order' => 1, 'active' => true]);
+        $category = MenuCategory::query()->firstOrCreate(['name' => 'Food'], ['order' => 1, 'active' => true]);
         MenuItem::query()->create([
             'menu_category_id' => $category->id,
             'name' => 'Hidden Dish',
@@ -112,7 +101,7 @@ class AdminMenuManagementTest extends TestCase
         $this->get(route('dining'))
             ->assertOk()
             ->assertDontSee('Hidden Dish')
-            ->assertDontSee('Mains');
+            ->assertDontSee('Food');
     }
 
     public function test_admin_can_update_item_and_allergens(): void
@@ -140,19 +129,19 @@ class AdminMenuManagementTest extends TestCase
         $this->assertSame(['milk'], $item->allergenFlags()->pluck('allergen')->all());
     }
 
-    public function test_admin_can_deactivate_category_by_unchecking_active(): void
+    public function test_menu_categories_are_locked_to_food_and_drinks(): void
     {
-        $category = MenuCategory::query()->create(['name' => 'Starters', 'order' => 1, 'active' => true]);
+        $category = MenuCategory::query()->firstOrCreate(['name' => 'Food'], ['order' => 1, 'active' => true]);
+        $admin = $this->admin();
 
-        $this->actingAs($this->admin())
-            ->put(route('admin.menu.categories.update', $category), [
-                'name' => 'Starters',
-                'order' => 1,
-                'active' => '0',
-            ])
-            ->assertRedirect(route('admin.menu.index'));
+        $this->actingAs($admin)->get(url('/admin/menu/categories/create'))->assertNotFound();
+        $this->actingAs($admin)->post(url('/admin/menu/categories'), ['name' => 'Starters'])->assertNotFound();
+        $this->actingAs($admin)->get(url('/admin/menu/categories/'.$category->id.'/edit'))->assertNotFound();
+        $this->actingAs($admin)->put(url('/admin/menu/categories/'.$category->id), ['name' => 'Starters', 'active' => '0'])->assertNotFound();
+        $this->actingAs($admin)->delete(url('/admin/menu/categories/'.$category->id))->assertNotFound();
 
-        $this->assertFalse($category->refresh()->active);
+        $this->assertDatabaseHas('menu_categories', ['id' => $category->id, 'name' => 'Food']);
+        $this->assertDatabaseMissing('menu_categories', ['name' => 'Starters']);
     }
 
     public function test_admin_can_delete_unused_item(): void
@@ -235,13 +224,17 @@ class AdminMenuManagementTest extends TestCase
         $this->assertDatabaseHas('menu_items', ['id' => $item->id, 'active' => false]);
     }
 
-    public function test_category_with_items_cannot_be_deleted(): void
+    public function test_admin_menu_only_offers_food_and_drinks_categories(): void
     {
         $item = $this->makeItem();
 
         $this->actingAs($this->admin())
-            ->delete(route('admin.menu.categories.destroy', $item->menu_category_id))
-            ->assertRedirect();
+            ->get(route('admin.menu.items.create'))
+            ->assertOk()
+            ->assertSee('Food')
+            ->assertSee('Drinks')
+            ->assertDontSee('Starters')
+            ->assertDontSee('Desserts');
 
         $this->assertDatabaseHas('menu_categories', ['id' => $item->menu_category_id]);
     }
@@ -259,7 +252,7 @@ class AdminMenuManagementTest extends TestCase
      */
     private function makeItem(array $attributes = []): MenuItem
     {
-        $category = MenuCategory::query()->create(['name' => 'Mains', 'order' => 1, 'active' => true]);
+        $category = MenuCategory::query()->firstOrCreate(['name' => 'Food'], ['order' => 1, 'active' => true]);
 
         return MenuItem::query()->create($attributes + [
             'menu_category_id' => $category->id,

@@ -30,9 +30,9 @@
     <div class="container-x">
         <nav aria-label="Breadcrumb" style="font-size: 14px; color: var(--mist-300); margin-bottom: 20px;">
             <a href="{{ route('home') }}">Home</a> <span aria-hidden="true">/</span>
-            <a href="{{ route('menu.index') }}">Menu</a> <span aria-hidden="true">/</span>
+            <a href="{{ route('dining') }}">Dining</a> <span aria-hidden="true">/</span>
             @if ($item->category)
-                <a href="{{ route('menu.index') }}#{{ \Illuminate\Support\Str::slug($item->category->name) }}">{{ $item->category->name }}</a> <span aria-hidden="true">/</span>
+                <span>{{ $item->category->name }}</span> <span aria-hidden="true">/</span>
             @endif
             <span aria-current="page" style="color: var(--ivory-100);">{{ $item->name }}</span>
         </nav>

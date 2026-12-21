@@ -26,11 +26,7 @@
                     </p>
                     <h3 style="font-size: 22px; margin: 6px 0 4px;">
                         <a href="{{ route('admin.bookings.show', $booking) }}" style="text-decoration: none; color: inherit;">
-                            @if ($booking->bookingable instanceof \App\Models\DiningTable)
-                                Table {{ $booking->bookingable->number }}
-                            @else
-                                {{ $booking->bookingable?->name ?? 'Booking' }}
-                            @endif
+                            {{ $booking->bookingableName() }}
                         </a>
                     </h3>
                     <p style="color: var(--slate-600); font-size: 15px; margin: 0;">

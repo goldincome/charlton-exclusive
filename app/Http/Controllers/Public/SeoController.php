@@ -73,7 +73,6 @@ class SeoController extends Controller
             ['loc' => route('rooms.index'), 'lastmod' => now()->toAtomString()],
             ['loc' => route('events.index'), 'lastmod' => now()->toAtomString()],
             ['loc' => route('dining'), 'lastmod' => now()->toAtomString()],
-            ['loc' => route('menu.index'), 'lastmod' => now()->toAtomString()],
             ['loc' => route('gallery.index'), 'lastmod' => now()->toAtomString()],
             ['loc' => route('faq'), 'lastmod' => now()->toAtomString()],
             ['loc' => route('journal.index'), 'lastmod' => now()->toAtomString()],
@@ -138,7 +137,6 @@ class SeoController extends Controller
             'Meeting rooms' => route('rooms.index'),
             'Events' => route('events.index'),
             'Dining' => route('dining'),
-            'Menu' => route('menu.index'),
             'Contact' => route('contact'),
         ] as $label => $url) {
             $body .= "- [{$label}]({$url})\n";

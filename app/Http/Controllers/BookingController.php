@@ -186,25 +186,6 @@ class BookingController extends Controller
         ]);
     }
 
-    public function storeTable(Request $request, DiningTable $table): RedirectResponse
-    {
-        $data = $request->validate([
-            'date' => ['required', 'date', 'after_or_equal:today'],
-            'time' => ['required', 'date_format:H:i'],
-            'guests' => ['required', 'integer', 'min:1', 'max:'.$table->capacity],
-        ]);
-
-        $start = Carbon::parse($data['date'].' '.$data['time'], 'Europe/London')->utc();
-
-        $booking = $this->bookings->request($request->user(), 'table', $table->id, [
-            'start' => $start,
-            'end' => $start->copy()->addHours(2),
-            'guests' => $data['guests'],
-        ]);
-
-        return redirect()->route('account.bookings.show', $booking)->with('status', 'Your table request has been received.');
-    }
-
     public function show(Booking $booking): View
     {
         $this->authorize('view', $booking);

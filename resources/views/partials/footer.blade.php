@@ -33,7 +33,6 @@
                 <div style="display: grid; gap: 8px; font-size: 15px;">
                     <a href="{{ route('rooms.index') }}">Meeting rooms & Halls</a>
                     <a href="{{ route('dining') }}">Dining & Tables</a>
-                    <a href="{{ route('menu.index') }}">Menu</a>
                     <a href="{{ route('events.index') }}">Events</a>
                     <a href="{{ route('contact') }}">Contact</a>
                     <a href="{{ route('account.applications.start') }}">Request an invitation</a>

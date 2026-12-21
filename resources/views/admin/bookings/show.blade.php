@@ -3,7 +3,7 @@
 @section('content')
 <header style="margin-bottom: 32px;">
     <a href="{{ route('admin.bookings.index') }}" class="link-claret" style="font-size: 14px;">← Back to bookings</a>
-    <h1 style="font-size: 32px; margin: 12px 0 8px;">{{ $booking->bookingable instanceof \App\Models\DiningTable ? 'Table '.$booking->bookingable->number : ($booking->bookingable?->name ?? 'Booking') }}</h1>
+    <h1 style="font-size: 32px; margin: 12px 0 8px;">{{ $booking->bookingableName() }}</h1>
     <p style="color: var(--slate-600);">Ref: {{ $booking->reference }} · Member: <strong>{{ $booking->user->name }}</strong> ({{ $booking->user->email }})</p>
 </header>
 

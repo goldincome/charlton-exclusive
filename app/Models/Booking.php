@@ -86,6 +86,30 @@ class Booking extends Model
         return $this->morphTo();
     }
 
+    /**
+     * Human-readable name of the booked item: the hall/event name, or
+     * "Table {number}" for dining tables (which have no name column).
+     */
+    public function bookingableName(): string
+    {
+        $bookingable = $this->bookingable;
+
+        if ($bookingable instanceof DiningTable) {
+            return 'Table '.$bookingable->number;
+        }
+
+        if ($bookingable && filled($bookingable->name ?? null)) {
+            return (string) $bookingable->name;
+        }
+
+        return match ($this->bookingable_type) {
+            DiningTable::class => 'Table '.$this->bookingable_id,
+            Hall::class => 'Meeting room',
+            Event::class => 'Event',
+            default => 'Booking',
+        };
+    }
+
     public function slots(): HasMany
     {
         return $this->hasMany(BookingSlot::class);

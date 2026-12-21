@@ -11,17 +11,13 @@ class MenuSeeder extends Seeder
     public function run(): void
     {
         $menu = [
-            'Starters' => [
+            'Food' => [
                 ['name' => 'Soup of the Day', 'description' => 'Ask your server for today\'s soup, served with crusty bread.', 'price' => 750, 'allergens' => ['cereals_containing_gluten', 'milk', 'celery']],
                 ['name' => 'Prawn Cocktail', 'description' => 'Chilled king prawns, Marie Rose sauce, lemon and brown bread.', 'price' => 950, 'allergens' => ['crustaceans', 'eggs', 'cereals_containing_gluten', 'mustard']],
                 ['name' => 'Baked Camembert', 'description' => 'Whole baked Camembert with garlic, rosemary and toasted sourdough.', 'price' => 1100, 'allergens' => ['milk', 'cereals_containing_gluten']],
-            ],
-            'Mains' => [
                 ['name' => 'Chargrilled Sirloin', 'description' => '28-day aged beef, hand-cut chips, roast tomato and peppercorn sauce.', 'price' => 2850, 'allergens' => ['milk', 'cereals_containing_gluten', 'mustard', 'sulphur_dioxide']],
                 ['name' => 'Beer-Battered Haddock', 'description' => 'With triple-cooked chips, mushy peas and tartare sauce.', 'price' => 1850, 'allergens' => ['fish', 'cereals_containing_gluten', 'eggs', 'mustard']],
                 ['name' => 'Wild Mushroom Risotto', 'description' => 'Arborio rice, woodland mushrooms, truffle oil and aged parmesan.', 'price' => 1650, 'allergens' => ['milk', 'sulphur_dioxide']],
-            ],
-            'Desserts' => [
                 ['name' => 'Sticky Toffee Pudding', 'description' => 'Warm date sponge, toffee sauce and clotted cream.', 'price' => 750, 'allergens' => ['milk', 'eggs', 'cereals_containing_gluten']],
                 ['name' => 'Dark Chocolate Tart', 'description' => '70% chocolate ganache, salted caramel and crème fraîche.', 'price' => 800, 'allergens' => ['milk', 'eggs', 'cereals_containing_gluten', 'soya']],
             ],

@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class OrderItem extends Model
 {
     protected $fillable = [
-        'order_id', 'bookable_item_id', 'section_id', 'name', 'unit_price', 'quantity',
+        'order_id', 'bookable_item_id', 'booking_id', 'section_id', 'name', 'unit_price', 'quantity',
         'original_amount', 'discount_amount', 'final_amount',
     ];
 
@@ -28,6 +28,11 @@ class OrderItem extends Model
     public function item(): BelongsTo
     {
         return $this->belongsTo(BookableItem::class, 'bookable_item_id');
+    }
+
+    public function booking(): BelongsTo
+    {
+        return $this->belongsTo(Booking::class);
     }
 
     public function section(): BelongsTo

@@ -106,33 +106,65 @@
                             <div>
                                 <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 10px;">
                                     <span class="field-label" style="margin: 0;">Food &amp; drink <span style="font-weight: 400; color: var(--mist-300);">(optional)</span></span>
-                                    <span style="font-size: 13px; color: var(--mist-300);">Choose as much as you like.</span>
+                                    <span style="font-size: 13px; color: var(--mist-300);">One food dish, and as many drinks as you like.</span>
                                 </div>
 
                                 <div style="max-height: 340px; overflow-y: auto; display: grid; gap: 18px; padding-right: 6px;">
                                     @foreach ($menuCategories as $category)
                                         <div>
-                                            <h4 style="font-size: 14px; text-transform: uppercase; letter-spacing: .06em; color: var(--gold-500); margin: 0 0 8px;">{{ $category->name }}</h4>
-                                            <div style="display: grid; gap: 8px;">
-                                                @foreach ($category->items as $item)
-                                                    <div style="display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(201,169,97,.18);">
-                                                        <div style="display: flex; gap: 10px; align-items: center; min-width: 0;">
-                                                            @if ($item->image_path)
-                                                                <img src="{{ route('media.public', $item->image_path) }}" alt="{{ $item->name }}" width="48" height="48" loading="lazy" style="width: 44px; height: 44px; object-fit: cover; border-radius: 4px; flex: 0 0 auto;">
-                                                            @endif
-                                                            <div style="min-width: 0;">
-                                                                <p style="margin: 0; font-size: 14px; font-weight: 600; color: var(--ivory-100);">{{ $item->name }}</p>
-                                                                <p style="margin: 0; font-size: 13px; color: var(--mist-300);">£{{ number_format($item->price / 100, 2) }}</p>
+                                            <h4 style="font-size: 14px; text-transform: uppercase; letter-spacing: .06em; color: var(--gold-500); margin: 0 0 8px;">
+                                                {{ $category->name }}
+                                                @if ($category->isFood())
+                                                    <span style="font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--mist-300);">(optional — choose one dish)</span>
+                                                @elseif ($category->isDrinks())
+                                                    <span style="font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--mist-300);">(add as many as you like)</span>
+                                                @endif
+                                            </h4>
+                                            @if ($category->isFood())
+                                                <div style="display: grid; gap: 8px;">
+                                                    @foreach ($category->items as $item)
+                                                        <div style="display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(201,169,97,.18);">
+                                                            <div style="display: flex; gap: 10px; align-items: center; min-width: 0;">
+                                                                @if ($item->image_path)
+                                                                    <img src="{{ route('media.public', $item->image_path) }}" alt="{{ $item->name }}" width="48" height="48" loading="lazy" style="width: 44px; height: 44px; object-fit: cover; border-radius: 4px; flex: 0 0 auto;">
+                                                                @endif
+                                                                <div style="min-width: 0;">
+                                                                    <p style="margin: 0; font-size: 14px; font-weight: 600; color: var(--ivory-100);">{{ $item->name }}</p>
+                                                                    <p style="margin: 0; font-size: 13px; color: var(--mist-300);">£{{ number_format($item->price / 100, 2) }}</p>
+                                                                </div>
                                                             </div>
+                                                            <span style="display: flex; gap: 6px; align-items: center;">
+                                                                <input class="food-choice" id="food_item_{{ $item->id }}" name="food_item_id" type="radio" value="{{ $item->id }}" data-price="{{ (int) $item->price }}" @checked(old('food_item_id') == $item->id) style="width: 18px; height: 18px; accent-color: var(--gold-500);">
+                                                                <label for="food_item_{{ $item->id }}" class="sr-only">Choose {{ $item->name }} as your one food item</label>
+                                                                <span style="font-size: 13px; color: var(--mist-300);">× 1</span>
+                                                            </span>
                                                         </div>
-                                                        <label for="menu_{{ $item->id }}" class="sr-only">Quantity for {{ $item->name }}</label>
-                                                        <input class="field-dark food-quantity" id="menu_{{ $item->id }}" name="menu[{{ $item->id }}]" type="number" min="0" max="50" step="1" value="{{ old('menu.'.$item->id, 0) }}" data-price="{{ (int) $item->price }}" style="width: 74px; text-align: center;">
-                                                    </div>
-                                                @endforeach
-                                            </div>
+                                                    @endforeach
+                                                </div>
+                                            @else
+                                                <div style="display: grid; gap: 8px;">
+                                                    @foreach ($category->items as $item)
+                                                        <div style="display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(201,169,97,.18);">
+                                                            <div style="display: flex; gap: 10px; align-items: center; min-width: 0;">
+                                                                @if ($item->image_path)
+                                                                    <img src="{{ route('media.public', $item->image_path) }}" alt="{{ $item->name }}" width="48" height="48" loading="lazy" style="width: 44px; height: 44px; object-fit: cover; border-radius: 4px; flex: 0 0 auto;">
+                                                                @endif
+                                                                <div style="min-width: 0;">
+                                                                    <p style="margin: 0; font-size: 14px; font-weight: 600; color: var(--ivory-100);">{{ $item->name }}</p>
+                                                                    <p style="margin: 0; font-size: 13px; color: var(--mist-300);">£{{ number_format($item->price / 100, 2) }}</p>
+                                                                </div>
+                                                            </div>
+                                                            <label for="menu_{{ $item->id }}" class="sr-only">Quantity for {{ $item->name }}</label>
+                                                            <input class="field-dark drink-quantity" id="menu_{{ $item->id }}" name="menu[{{ $item->id }}]" type="number" min="0" max="50" step="1" value="{{ old('menu.'.$item->id, 0) }}" data-price="{{ (int) $item->price }}" style="width: 74px; text-align: center;">
+                                                        </div>
+                                                    @endforeach
+                                                </div>
+                                            @endif
                                         </div>
                                     @endforeach
                                 </div>
+                                @error('food_item_id')<p class="error-text">{{ $message }}</p>@enderror
+                                @error('menu')<p class="error-text">{{ $message }}</p>@enderror
                             </div>
                         @endif
 
@@ -148,10 +180,6 @@
                         </div>
 
                         <button type="submit" class="btn btn-gold" style="width: 100%;">Add to cart &amp; pay online</button>
-
-                        @auth
-                            <button type="submit" formaction="{{ route('account.book.table.store', $table) }}" formmethod="POST" class="btn btn-line" style="width: 100%;">Request table only (no payment)</button>
-                        @endauth
 
                         <p style="font-size: 13px; color: var(--mist-300); margin: 0;">You can add more tables and food, then pay securely by Stripe at checkout.</p>
                     </form>
@@ -245,20 +273,29 @@ document.addEventListener('DOMContentLoaded', function () {
 
     if (estimate) {
         const update = function () {
-            let food = 0;
-            document.querySelectorAll('.food-quantity').forEach(function (input) {
+            let foodAndDrink = 0;
+
+            document.querySelectorAll('.food-choice:checked').forEach(function (input) {
+                const price = parseInt(input.dataset.price, 10);
+
+                if (!isNaN(price)) {
+                    foodAndDrink += price;
+                }
+            });
+
+            document.querySelectorAll('.drink-quantity').forEach(function (input) {
                 const qty = parseInt(input.value, 10);
                 const price = parseInt(input.dataset.price, 10);
 
                 if (!isNaN(qty) && qty > 0 && !isNaN(price)) {
-                    food += qty * price;
+                    foodAndDrink += qty * price;
                 }
             });
 
-            estimate.textContent = '£' + ((tablePrice + food) / 100).toFixed(2);
+            estimate.textContent = '£' + ((tablePrice + foodAndDrink) / 100).toFixed(2);
         };
 
-        document.querySelectorAll('.food-quantity').forEach(function (input) {
+        document.querySelectorAll('.food-choice, .drink-quantity').forEach(function (input) {
             input.addEventListener('input', update);
             input.addEventListener('change', update);
         });

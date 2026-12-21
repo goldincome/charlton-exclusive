@@ -6,9 +6,7 @@
     $canOrderFood = $isDiningTable
         && ! in_array($booking->status, ['cancelled', 'rejected', 'expired', 'no_show'], true)
         && $booking->start_time->isFuture();
-    $bookingTitle = $isDiningTable
-        ? 'Table '.($booking->bookingable?->number ?? $booking->bookingable_id)
-        : ($booking->bookingable?->name ?? 'Booking');
+    $bookingTitle = $booking->bookingableName();
 @endphp
 
 <header style="margin-bottom: 32px;">

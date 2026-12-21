@@ -60,7 +60,7 @@
                 @elseif (($meta['type'] ?? '') === 'table')
                     <div style="color: var(--ink-900); font-size: 13px; display: grid; gap: 3px;">
                         <div>Date: <strong>{{ $start ? $start->copy()->setTimezone('Europe/London')->format('D, j F Y') : '—' }}</strong></div>
-                        <div>Time: <strong>{{ $start ? $start->copy()->setTimezone('Europe/London')->format('g:i A') : '' }} – {{ $end ? $end->copy()->setTimezone('Europe/London')->format('g:i A') : '' }}</strong></div>
+                        <div>Time: <strong>{{ $start ? $start->copy()->setTimezone('Europe/London')->format('g:i A') : '' }}</strong></div>
                         <div>Guests: <strong>{{ $meta['guests'] ?? 1 }}</strong></div>
                         <div>Table: <strong>£{{ number_format(((int) ($meta['table_price'] ?? 0)) / 100, 2) }}</strong></div>
                         @if (!empty($meta['menu_items']))

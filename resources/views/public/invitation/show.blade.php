@@ -6,7 +6,7 @@
         <header style="text-align: center; margin-bottom: 32px;">
             <p style="text-transform: uppercase; letter-spacing: 2px; font-size: 12px; color: var(--claret-700); margin-bottom: 8px;">Charlton Exclusive Club Invitation</p>
             <h1 style="font-size: 32px; margin: 0 0 8px;">You're Invited!</h1>
-            <p style="color: var(--slate-600); font-size: 16px;">Hosted by <strong>{{ $booking->user?->name ?? 'Member' }}</strong> for <strong>{{ $booking->bookingable?->name ?? 'Event / Hall' }}</strong></p>
+            <p style="color: var(--slate-600); font-size: 16px;">Hosted by <strong>{{ $booking->user?->name ?? 'Member' }}</strong> for <strong>{{ $booking->bookingableName() }}</strong></p>
         </header>
 
         @if (session('status'))

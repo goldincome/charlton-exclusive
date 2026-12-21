@@ -4,7 +4,7 @@
 <header style="margin-bottom: 32px; display: flex; justify-content: space-between; align-items: center;">
     <div>
         <a href="{{ route('account.bookings.show', $booking) }}" class="link-claret" style="font-size: 14px;">← Back to booking</a>
-        <h1 style="font-size: 32px; margin: 12px 0 8px;">Invitations & Food for {{ $booking->bookingable?->name ?? 'Booking' }}</h1>
+        <h1 style="font-size: 32px; margin: 12px 0 8px;">Invitations & Food for {{ $booking->bookingableName() }}</h1>
         <p style="color: var(--slate-600);">Ref: {{ $booking->reference }} | Capacity: {{ $maxCapacity }} guests | Active Invites: {{ $activeCount }}</p>
     </div>
     <div>

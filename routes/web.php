@@ -64,7 +64,6 @@ Route::get('/events/{slug}', [EventController::class, 'show'])->name('events.sho
 
 Route::get('/dining', DiningController::class)->name('dining');
 
-Route::get('/menu', [PublicMenuController::class, 'index'])->name('menu.index');
 Route::get('/menu/{item}/availability', [PublicMenuController::class, 'availability'])->name('menu.item.availability');
 Route::get('/menu/{item}', [PublicMenuController::class, 'show'])->name('menu.item.show');
 
@@ -129,7 +128,6 @@ Route::middleware(['auth', 'verified', 'noindex'])->prefix('account')->name('acc
 
     Route::post('/book/room/{hall}', [BookingController::class, 'storeHall'])->name('book.room.store');
     Route::post('/book/event/{event}', [BookingController::class, 'storeEvent'])->name('book.event.store');
-    Route::post('/book/table/{table}', [BookingController::class, 'storeTable'])->name('book.table.store');
 
     Route::get('/food-orders', [FoodOrderController::class, 'index'])->name('food-orders.index');
     Route::get('/food-orders/create', [FoodOrderController::class, 'create'])->name('food-orders.create');
@@ -237,12 +235,6 @@ Route::middleware(['auth', 'verified', 'noindex', 'role:admin'])->prefix('admin'
     Route::post('/members/{user}/member-number', [MemberController::class, 'updateMemberNumber'])->name('members.member-number');
 
     Route::get('/menu', [MenuController::class, 'index'])->name('menu.index');
-
-    Route::get('/menu/categories/create', [MenuController::class, 'createCategory'])->name('menu.categories.create');
-    Route::post('/menu/categories', [MenuController::class, 'storeCategory'])->name('menu.categories.store');
-    Route::get('/menu/categories/{category}/edit', [MenuController::class, 'editCategory'])->name('menu.categories.edit');
-    Route::put('/menu/categories/{category}', [MenuController::class, 'updateCategory'])->name('menu.categories.update');
-    Route::delete('/menu/categories/{category}', [MenuController::class, 'destroyCategory'])->name('menu.categories.destroy');
 
     Route::get('/menu/items/create', [MenuController::class, 'createItem'])->name('menu.items.create');
     Route::post('/menu/items', [MenuController::class, 'storeItem'])->name('menu.items.store');

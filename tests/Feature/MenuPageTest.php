@@ -19,17 +19,18 @@ class MenuPageTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_menu_page_lists_items_grouped_by_category_with_slug_links(): void
+    public function test_menu_listing_page_is_removed_but_item_page_remains(): void
     {
         $item = $this->makeMenuItem();
 
-        $this->get(route('menu.index'))
+        $this->get('/menu')->assertNotFound();
+
+        $this->get(route('menu.item.show', $item))
             ->assertOk()
-            ->assertSee('Mains')
             ->assertSee($item->name)
-            ->assertSee(route('menu.item.show', $item), false)
             ->assertSee('/menu/roast-chicken', false)
-            ->assertDontSee('/menu/'.$item->id.'"', false);
+            ->assertDontSee('/menu/'.$item->id.'"', false)
+            ->assertDontSee('href="'.url('/menu').'"', false);
     }
 
     public function test_menu_item_page_has_quantity_date_time_and_table_fields(): void
@@ -56,7 +57,7 @@ class MenuPageTest extends TestCase
 
         $this->get(route('menu.item.show', $inactive))->assertNotFound();
         $this->get('/menu/does-not-exist')->assertNotFound();
-        $this->get(route('menu.index'))->assertDontSee('Secret Dish');
+        $this->get(route('dining'))->assertDontSee('Secret Dish');
     }
 
     public function test_guest_can_add_a_menu_item_with_table_date_and_time_to_the_cart(): void
@@ -320,7 +321,7 @@ class MenuPageTest extends TestCase
     private function makeMenuItem(string $name = 'Roast Chicken', ?string $slug = null, bool $active = true): MenuItem
     {
         $category = MenuCategory::query()->firstOrCreate(
-            ['name' => 'Mains'],
+            ['name' => 'Food'],
             ['order' => 1, 'active' => true]
         );
 

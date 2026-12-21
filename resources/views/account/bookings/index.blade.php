@@ -14,7 +14,7 @@
                     <p class="eyebrow" style="font-size: 12px; color: var(--claret-700);">
                         {{ $booking->start_time->format('D j M Y, H:i') }}
                     </p>
-                    <h3 style="font-size: 22px; margin: 6px 0 4px;">{{ $booking->bookingable?->name ?? 'Booking' }}</h3>
+                    <h3 style="font-size: 22px; margin: 6px 0 4px;">{{ $booking->bookingableName() }}</h3>
                     <p style="color: var(--slate-600); font-size: 15px;">
                         {{ $booking->guests }} {{ Str::plural('guest', $booking->guests) }} · 
                         Ref: {{ $booking->reference }}

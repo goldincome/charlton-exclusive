@@ -2,15 +2,14 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\CartItem;
 use App\Models\Invoice;
 use App\Models\Membership;
 use App\Models\Order;
 use App\Models\Plan;
-use App\Models\SectionUsage;
 use App\Models\StripeEvent;
 use App\Services\InvoicePaymentService;
 use App\Services\MembershipBillingService;
+use App\Services\OrderPaymentService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -141,32 +140,8 @@ class StripeController extends Controller
             $invoiceId = $metadata['invoice_id'] ?? null;
             $orderId = $metadata['order_id'] ?? null;
 
-            if ($orderId && ($order = Order::query()->with('items')->find($orderId)) && $order->status !== 'paid') {
-                $order->update(['status' => 'paid', 'stripe_session_id' => $session->id ?? $order->stripe_session_id]);
-                CartItem::query()->where('user_id', $order->user_id)->delete();
-                try {
-                    foreach ($order->items->groupBy('section_id') as $sectionId => $items) {
-                        if (! $sectionId) {
-                            continue;
-                        }
-                        SectionUsage::query()->updateOrCreate(
-                            ['usable_type' => Order::class, 'usable_id' => $order->id, 'section_id' => (int) $sectionId],
-                            [
-                                'user_id' => $order->user_id,
-                                'plan_id' => $order->plan_id,
-                                'original_amount' => (int) $items->sum('original_amount'),
-                                'discount_amount' => (int) $items->sum('discount_amount'),
-                                'final_amount' => (int) $items->sum('final_amount'),
-                                'discount_type' => $order->discount_type,
-                                'discount_value' => (int) $order->discount_value,
-                                'used_at' => now(),
-                                'metadata' => ['reference' => $order->reference],
-                            ]
-                        );
-                    }
-                } catch (\Throwable $e) {
-                    Log::warning('Order section usage recording failed', ['order_id' => $order->id, 'error' => $e->getMessage()]);
-                }
+            if ($orderId && ($order = Order::query()->find($orderId))) {
+                app(OrderPaymentService::class)->fulfillPaidOrder($order, $session->id ?? null);
             }
 
             if ($invoiceId && ($invoice = Invoice::query()->with('user', 'invoiceable')->find($invoiceId))) {
