@@ -5,6 +5,7 @@ use App\Http\Controllers\Account\CartController;
 use App\Http\Controllers\Account\DashboardController;
 use App\Http\Controllers\Account\InvoiceController;
 use App\Http\Controllers\Account\MembershipUpgradeController;
+use App\Http\Controllers\Account\ProfileController;
 use App\Http\Controllers\Admin\ApplicationController as AdminApplicationController;
 use App\Http\Controllers\Admin\BankHolidayController;
 use App\Http\Controllers\Admin\BookableItemController;
@@ -119,6 +120,10 @@ Route::get('/cart/success', [CartController::class, 'success'])->name('cart.succ
 Route::middleware(['auth', 'verified', 'noindex'])->prefix('account')->name('account.')->group(function () {
     Route::get('/', fn () => redirect()->route('account.dashboard'));
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
+
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
 
     Route::get('/bookings', [BookingController::class, 'index'])->name('bookings.index');
     Route::get('/bookings/{booking}', [BookingController::class, 'show'])->name('bookings.show');

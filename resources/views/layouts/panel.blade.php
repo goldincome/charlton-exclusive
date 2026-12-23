@@ -45,6 +45,7 @@
                 <a href="{{ route('account.food-orders.index') }}" class="panel-nav-link {{ request()->routeIs('account.food-orders.*') ? 'active' : '' }}">Food orders</a>
                 <a href="{{ route('account.invoices.index') }}" class="panel-nav-link {{ request()->routeIs('account.invoices.*') ? 'active' : '' }}">Invoices</a>
                 <a href="{{ route('account.applications.index') }}" class="panel-nav-link {{ request()->routeIs('account.applications.*') || request()->routeIs('account.membership.*') ? 'active' : '' }}">My membership</a>
+                <a href="{{ route('account.profile.edit') }}" class="panel-nav-link {{ request()->routeIs('account.profile.*') ? 'active' : '' }}">My profile</a>
                 <div style="border-top: 1px solid rgba(201,169,97,.15); margin: 16px 24px;"></div>
                 <a href="{{ route('home') }}" class="panel-nav-link">← Back to public site</a>
             @elseif (request()->routeIs('staff.*'))
