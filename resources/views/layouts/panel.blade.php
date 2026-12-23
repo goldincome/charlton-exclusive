@@ -1,6 +1,17 @@
 @php
     use App\Models\AppConfig;
 
+    // Public-site links shown at the top right of user account pages,
+    // mirroring the frontend header navigation (see partials/header).
+    $frontendNav = [
+        ['label' => 'Home', 'route' => 'home'],
+        ['label' => 'Membership', 'route' => 'membership.index'],
+        ['label' => 'Meeting Rooms', 'route' => 'rooms.index'],
+        ['label' => 'Events', 'route' => 'events.index'],
+        ['label' => 'Dining', 'route' => 'dining'],
+        ['label' => 'Contact', 'route' => 'contact'],
+    ];
+
     $pendingFoodOrders = request()->routeIs('admin.*')
         ? \App\Models\FoodOrder::query()->where('status', \App\Models\FoodOrder::REQUESTED)->count()
         : 0;
@@ -91,6 +102,16 @@
 
     <!-- Main content -->
     <main style="flex: 1; padding: 32px 48px;">
+        @if (request()->routeIs('account.*'))
+            <div style="display: flex; justify-content: flex-end; margin-bottom: 20px;">
+                <nav aria-label="Public site" style="display: flex; flex-wrap: wrap; gap: 6px 20px; justify-content: flex-end;">
+                    @foreach ($frontendNav as $item)
+                        <a href="{{ route($item['route']) }}" style="font-size: 14px; font-weight: 600; color: var(--claret-700); text-decoration: none;">{{ $item['label'] }}</a>
+                    @endforeach
+                </nav>
+            </div>
+        @endif
+
         @if (session('status'))
             <div role="alert" style="background: #E8F5E9; color: #2E7D32; padding: 14px 18px; border-radius: 4px; margin-bottom: 24px; border-left: 4px solid #4CAF50;">
                 {{ session('status') }}

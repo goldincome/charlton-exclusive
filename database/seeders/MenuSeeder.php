@@ -39,7 +39,7 @@ class MenuSeeder extends Seeder
             $order++;
 
             foreach ($items as $item) {
-                $menuItem = MenuItem::query()->firstOrCreate(
+                $menuItem = MenuItem::query()->withTrashed()->firstOrCreate(
                     ['menu_category_id' => $category->id, 'name' => $item['name']],
                     [
                         'description' => $item['description'],
@@ -47,6 +47,10 @@ class MenuSeeder extends Seeder
                         'active' => true,
                     ]
                 );
+
+                if ($menuItem->trashed()) {
+                    $menuItem->restore();
+                }
 
                 foreach ($item['allergens'] as $allergen) {
                     $menuItem->allergenFlags()->firstOrCreate(['allergen' => $allergen]);

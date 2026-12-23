@@ -8,7 +8,7 @@
             A menu made <em style="color: var(--champagne-200);">for the table</em>.
         </h1>
         <p style="font-size: 19px; color: var(--mist-300); max-width: 640px; margin-bottom: 32px;">
-            Order for a party or for yourself. Book a dining table or meeting room for any date and time. Prices include VAT at 20%.
+            Order for a party or for yourself. Book a dining table for any date and time. 
         </p>
 
         @if (isset($tables) && $tables->isNotEmpty())

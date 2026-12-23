@@ -6,10 +6,13 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 
 class MenuItem extends Model
 {
+    use SoftDeletes;
+
     public const ALLERGENS = [
         'celery', 'cereals_containing_gluten', 'crustaceans', 'eggs', 'fish', 'lupin',
         'milk', 'molluscs', 'mustard', 'nuts', 'peanuts', 'sesame', 'soya', 'sulphur_dioxide',
@@ -51,6 +54,7 @@ class MenuItem extends Model
         $suffix = 2;
 
         while (static::query()
+            ->withTrashed()
             ->where('slug', $slug)
             ->when($ignoreId, fn (Builder $query) => $query->whereKeyNot($ignoreId))
             ->exists()) {

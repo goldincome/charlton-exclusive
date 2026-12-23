@@ -2,7 +2,7 @@
     $nav = [
         ['label' => 'Home', 'route' => 'home'],
         ['label' => 'Membership', 'route' => 'membership.index'],
-        ['label' => 'Meeting Rooms', 'route' => 'rooms.index'],
+        ['label' => 'Hall/Meeting Rooms', 'route' => 'rooms.index'],
         ['label' => 'Events', 'route' => 'events.index'],
         ['label' => 'Dining', 'route' => 'dining'],
         ['label' => 'Contact', 'route' => 'contact'],
@@ -44,7 +44,7 @@
             @else
                 <a href="{{ route('login') }}" style="font-size: 14px; color: var(--champagne-200); white-space: nowrap;">Member login</a>
             @endauth
-            <a href="{{ route('account.applications.start') }}" class="btn btn-gold btn-sm" style="white-space: nowrap; padding: 6px 12px; font-size: 13px;">Request an invitation</a>
+            <a href="{{ route('account.applications.start') }}" class="btn btn-gold btn-sm" style="white-space: nowrap; padding: 6px 12px; font-size: 13px;">Request Membership</a>
         </nav>
 
         <button type="button" data-menu-toggle aria-expanded="false" aria-controls="mobile-menu" class="mobile-menu-button"
@@ -64,7 +64,7 @@
             @else
                 <a href="{{ auth()->user()->isAdmin() ? route('admin.dashboard') : route('account.dashboard') }}" style="padding: 12px 0; font-size: 17px; color: var(--champagne-200);">My account</a>
             @endguest
-            <a href="{{ route('account.applications.start') }}" class="btn btn-gold" style="margin-top: 12px;">Request an invitation</a>
+            <a href="{{ route('account.applications.start') }}" class="btn btn-gold" style="margin-top: 12px;">Request Membership</a>
         </nav>
     </div>
 </header>

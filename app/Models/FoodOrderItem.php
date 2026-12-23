@@ -18,6 +18,8 @@ class FoodOrderItem extends Model
 
     public function menuItem(): BelongsTo
     {
-        return $this->belongsTo(MenuItem::class);
+        // withTrashed keeps deleted items resolvable so historical orders
+        // still display the item name and image.
+        return $this->belongsTo(MenuItem::class)->withTrashed();
     }
 }

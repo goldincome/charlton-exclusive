@@ -152,7 +152,11 @@ class AdminMenuManagementTest extends TestCase
             ->delete(route('admin.menu.items.destroy', $item))
             ->assertRedirect();
 
-        $this->assertDatabaseMissing('menu_items', ['id' => $item->id]);
+        $this->assertSoftDeleted('menu_items', ['id' => $item->id]);
+        $this->assertNull(MenuItem::query()->find($item->id));
+
+        $recreated = $this->makeItem();
+        $this->assertSame('house-burger-2', $recreated->slug);
     }
 
     public function test_admin_can_upload_and_remove_menu_item_image(): void
@@ -200,9 +204,10 @@ class AdminMenuManagementTest extends TestCase
         Storage::disk('private')->assertMissing($oldPath);
     }
 
-    public function test_item_used_by_food_order_is_deactivated_instead_of_deleted(): void
+    public function test_item_used_by_food_order_is_removed_from_menu_but_kept_for_order_history(): void
     {
         $item = $this->makeItem();
+        $admin = $this->admin();
 
         $order = FoodOrder::query()->create([
             'user_id' => User::factory()->create()->id,
@@ -217,11 +222,24 @@ class AdminMenuManagementTest extends TestCase
             'unit_price' => $item->price,
         ]);
 
-        $this->actingAs($this->admin())
+        $this->actingAs($admin)
             ->delete(route('admin.menu.items.destroy', $item))
             ->assertRedirect();
 
-        $this->assertDatabaseHas('menu_items', ['id' => $item->id, 'active' => false]);
+        $this->assertSoftDeleted('menu_items', ['id' => $item->id]);
+        $this->assertNull(MenuItem::query()->find($item->id));
+
+        $orderItem = $order->items()->first();
+        $this->assertSame($item->name, $orderItem->menuItem?->name);
+
+        $this->actingAs($admin)
+            ->get(route('admin.menu.index'))
+            ->assertOk()
+            ->assertDontSee($item->name);
+
+        $this->get(route('dining'))
+            ->assertOk()
+            ->assertDontSee($item->name);
     }
 
     public function test_admin_menu_only_offers_food_and_drinks_categories(): void

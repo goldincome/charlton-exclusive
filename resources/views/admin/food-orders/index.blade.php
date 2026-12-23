@@ -37,10 +37,11 @@
                     </p>
                     <h3 style="font-size: 22px; margin: 6px 0 4px;">
                         <a href="{{ route('admin.food-orders.show', $order) }}" style="text-decoration: none; color: inherit;">
-                            {{ ucfirst($order->type) }} food order
+                            {{ $order->items->isNotEmpty() ? Str::limit($order->items->map(fn ($item) => $item->quantity.' × '.($item->menuItem?->name ?? 'Menu item'))->join(', '), 120) : ucfirst($order->type).' food order' }}
                         </a>
                     </h3>
                     <p style="color: var(--slate-600); font-size: 15px; margin: 0 0 6px;">
+                        {{ ucfirst($order->type) }} ·
                         Member: <strong>{{ $order->user?->name }}</strong> ({{ $order->user?->email }})
                         @if ($order->location)
                             · {{ $order->location }}
@@ -67,12 +68,6 @@
                         </p>
                     @else
                         <p style="font-size: 14px; color: var(--slate-600); margin: 0;">No linked booking</p>
-                    @endif
-
-                    @if ($order->items->isNotEmpty())
-                        <p style="font-size: 13px; color: var(--slate-600); margin: 8px 0 0;">
-                            {{ $order->items->map(fn ($item) => $item->quantity.' × '.($item->menuItem?->name ?? 'Menu item'))->join(', ') }}
-                        </p>
                     @endif
                 </div>
                 <div style="text-align: right;">

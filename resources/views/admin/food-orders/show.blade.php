@@ -7,6 +7,7 @@
         ? 'Table '.$bookingable->number
         : ($bookingable?->name ?? 'Booking');
     $statusBadge = in_array($order->status, ['confirmed', 'fulfilled'], true) ? 'green' : ($order->status === 'requested' || $order->status === 'approved' ? 'gold' : 'neutral');
+    $itemsSummary = $order->items->map(fn ($item) => $item->quantity.' × '.($item->menuItem?->name ?? 'Menu item'))->join(', ');
 @endphp
 
 <header style="margin-bottom: 32px;">
@@ -15,7 +16,7 @@
         <span style="color: var(--slate-600); font-size: 14px;"> · </span>
         <a href="{{ route('admin.bookings.show', $order->booking) }}" class="link-claret" style="font-size: 14px;">View linked {{ $bookingable instanceof \App\Models\DiningTable ? 'table' : 'hall' }} booking →</a>
     @endif
-    <h1 style="font-size: 32px; margin: 12px 0 8px;">{{ ucfirst($order->type) }} food order</h1>
+    <h1 style="font-size: 32px; margin: 12px 0 8px;">{{ $itemsSummary !== '' ? Str::limit($itemsSummary, 120) : ucfirst($order->type).' food order' }}</h1>
     <p style="color: var(--slate-600);">Ref: {{ $order->reference }} · Member: <strong>{{ $order->user?->name }}</strong> ({{ $order->user?->email }})</p>
 </header>
 

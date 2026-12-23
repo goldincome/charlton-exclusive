@@ -27,7 +27,8 @@ class BookingInvitationFoodItem extends Model
 
     public function menuItem(): BelongsTo
     {
-        return $this->belongsTo(MenuItem::class);
+        // withTrashed keeps deleted items resolvable on historical invitations.
+        return $this->belongsTo(MenuItem::class)->withTrashed();
     }
 
     public function invoice(): BelongsTo

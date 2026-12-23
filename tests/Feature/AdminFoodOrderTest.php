@@ -28,6 +28,8 @@ class AdminFoodOrderTest extends TestCase
             ->assertOk()
             ->assertSee($requested->reference)
             ->assertSee($confirmed->reference)
+            ->assertSee('2 × Roast Chicken')
+            ->assertDontSee('Personal food order')
             ->assertSee(route('admin.food-orders.show', $requested), false);
 
         $this->actingAs($this->admin())
@@ -62,6 +64,9 @@ class AdminFoodOrderTest extends TestCase
             ->get(route('admin.food-orders.show', $order))
             ->assertOk()
             ->assertSee($order->reference)
+            ->assertSee('2 × Roast Chicken')
+            ->assertDontSee('Personal food order')
+            ->assertSee('badge badge-gold', false)
             ->assertSee('Roast Chicken')
             ->assertSee('No nuts please')
             ->assertSee($order->user->name)

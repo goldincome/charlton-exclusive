@@ -143,8 +143,13 @@
 
                                 <div>
                                     <label class="field-label" for="time">Time *</label>
-                                    <input class="field-dark" id="time" name="time" type="time" step="1800" value="{{ old('time') }}" required>
-                                    <p style="font-size: 12px; color: var(--mist-300); margin-top: 6px;">30-minute increments · 2-hour table booking</p>
+                                    <select class="field-dark" id="time" name="time" required>
+                                        <option value="">Select a time</option>
+                                        @if (old('time'))
+                                            <option value="{{ old('time') }}" selected>{{ \Illuminate\Support\Carbon::createFromFormat('H:i', old('time'))->format('g:i A') }}</option>
+                                        @endif
+                                    </select>
+                                    <p style="font-size: 12px; color: var(--mist-300); margin-top: 6px;">Select a table and date to see available times · 2-hour table booking</p>
                                     @error('time')<p class="error-text">{{ $message }}</p>@enderror
                                 </div>
                             </div>
@@ -196,6 +201,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const itemPrice = {{ (int) $item->price }};
     const itemName = @json($item->name);
     const availabilityUrl = @json(route('menu.item.availability', $item));
+    const tableTimesUrls = @json($tables->mapWithKeys(fn ($table) => [$table->id => route('book.table.times', $table)]));
 
     const dateInput = document.getElementById('date');
     const timeInput = document.getElementById('time');
@@ -273,6 +279,62 @@ document.addEventListener('DOMContentLoaded', function () {
         return '';
     }
 
+    function loadTimes(preserveSelection) {
+        const tableId = tableSelect.value;
+        const date = dateInput.value;
+        const previousTime = preserveSelection ? timeInput.value : '';
+
+        timeInput.innerHTML = '<option value="">' + (!tableId && !date ? 'Select a table and date first' : (!tableId ? 'Select a table first' : 'Select a date first')) + '</option>';
+
+        if (!tableId || !date || !tableTimesUrls[tableId]) {
+            setStatus('', false);
+
+            return;
+        }
+
+        setStatus('Loading available times…', false);
+
+        fetch(tableTimesUrls[tableId] + '?date=' + encodeURIComponent(date), { headers: { 'Accept': 'application/json' } })
+            .then(function (response) {
+                if (!response.ok) throw new Error('Time slots could not be loaded');
+                return response.json();
+            })
+            .then(function (data) {
+                let availableCount = 0;
+
+                (data.slots || []).forEach(function (slot) {
+                    const option = document.createElement('option');
+                    option.value = slot.value;
+                    option.textContent = slot.label + (slot.available ? '' : (slot.reason === 'past' ? ' (passed)' : ' (booked)'));
+                    option.disabled = !slot.available;
+                    timeInput.appendChild(option);
+
+                    if (slot.available) availableCount++;
+                });
+
+                if (previousTime) {
+                    const match = Array.from(timeInput.options).find(function (option) {
+                        return option.value === previousTime && !option.disabled;
+                    });
+
+                    if (match) {
+                        timeInput.value = previousTime;
+                    }
+                }
+
+                if (data.is_open === false || availableCount === 0) {
+                    setStatus(data.message || 'No times are available for this date. Please choose another date.', true);
+                    submitBtn.disabled = true;
+                } else {
+                    setStatus(data.message || 'Select a time.', false);
+                    submitBtn.disabled = false;
+                }
+            })
+            .catch(function () {
+                setStatus('We could not load available times for this date. Please try another date.', true);
+            });
+    }
+
     function refreshAvailability() {
         if (!dateInput.value || !timeInput.value) {
             Array.from(tableSelect.options).forEach(function (option) {
@@ -336,16 +398,24 @@ document.addEventListener('DOMContentLoaded', function () {
             });
     }
 
-    [dateInput, timeInput].forEach(function (input) {
-        input.addEventListener('change', refreshAvailability);
-        input.addEventListener('input', refreshAvailability);
+    dateInput.addEventListener('change', function () {
+        loadTimes(false);
+        refreshAvailability();
     });
 
-    tableSelect.addEventListener('change', updateCapacity);
+    timeInput.addEventListener('change', refreshAvailability);
+    timeInput.addEventListener('input', refreshAvailability);
+
+    tableSelect.addEventListener('change', function () {
+        updateCapacity();
+        loadTimes(false);
+        refreshAvailability();
+    });
     quantityInput.addEventListener('input', updateEstimate);
     quantityInput.addEventListener('change', updateEstimate);
 
     updateCapacity();
+    loadTimes(true);
     if (dateInput.value && timeInput.value) {
         refreshAvailability();
     }

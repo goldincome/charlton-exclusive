@@ -76,7 +76,7 @@
                                 @endforeach
                             </tbody>
                         </table>
-                        <p style="font-size: 13px; color: var(--mist-300); margin-top: 10px;">All prices include VAT at 20%. Member rates apply to annual subscribers. (<a href="{{ route('membership.index') }}" class="link-gold">Become a member</a>)</p>
+                        <p style="font-size: 13px; color: var(--mist-300); margin-top: 10px;">All prices include VAT. Member rates apply to annual subscribers. (<a href="{{ route('membership.index') }}" class="link-gold">Become a member</a>)</p>
                     </div>
 
                     @if ($hall->features->isNotEmpty())

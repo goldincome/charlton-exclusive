@@ -103,13 +103,9 @@ class MenuController extends Controller
 
     public function destroyItem(MenuItem $item): RedirectResponse
     {
-        if ($item->foodOrderItems()->exists() || $item->invitationFoodItems()->exists()) {
-            $item->update(['active' => false]);
-
-            return back()->with('status', 'This item appears on existing orders, so it was marked inactive instead of being deleted.');
-        }
-
-        $this->storage->delete($item->image_path);
+        // Soft delete: the item disappears from the menu and admin lists,
+        // while its row (and image) is retained so existing orders and
+        // invitations referencing it still display correctly.
         $item->delete();
 
         return back()->with('status', 'Menu item removed.');

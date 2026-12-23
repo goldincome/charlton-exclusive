@@ -18,19 +18,24 @@
 <div style="display: grid; gap: 16px;">
     @forelse ($halls as $hall)
         <div class="card-light" style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; align-items: center;">
-            <div>
-                <div style="display: flex; gap: 12px; align-items: center; margin-bottom: 6px;">
-                    <h3 style="font-size: 20px; margin: 0;">{{ $hall->name }}</h3>
-                    <span class="badge badge-{{ $hall->active ? 'green' : 'red' }}" style="padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; background: {{ $hall->active ? '#E8F5E9' : '#FEEBEE' }}; color: {{ $hall->active ? '#1B5E20' : '#C62828' }};">
-                        {{ $hall->active ? 'Active' : 'Inactive' }}
-                    </span>
-                </div>
-                <p style="color: var(--slate-600); font-size: 14px; margin: 0 0 8px;">
-                    Capacity: <strong>{{ $hall->capacity }}</strong> standing ({{ $hall->capacity_seated ?? '—' }} seated) · Minimum: <strong>{{ $hall->min_hours }} hrs</strong> · Buffer: <strong>{{ $hall->buffer_minutes }} mins</strong>
-                </p>
-                @if($hall->description)
-                    <p style="color: var(--slate-600); font-size: 13px; margin: 0; max-width: 600px;">{{ Str::limit($hall->description, 120) }}</p>
+            <div style="display: flex; gap: 16px; align-items: flex-start;">
+                @if ($hall->heroImage())
+                    <img src="{{ route('media.public', $hall->heroImage()->path) }}" alt="{{ $hall->heroImage()->alt_text ?: $hall->name }}" loading="lazy" style="width: 72px; height: 54px; object-fit: cover; border-radius: 4px; flex: 0 0 auto;">
                 @endif
+                <div>
+                    <div style="display: flex; gap: 12px; align-items: center; margin-bottom: 6px;">
+                        <h3 style="font-size: 20px; margin: 0;">{{ $hall->name }}</h3>
+                        <span class="badge badge-{{ $hall->active ? 'green' : 'red' }}" style="padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; background: {{ $hall->active ? '#E8F5E9' : '#FEEBEE' }}; color: {{ $hall->active ? '#1B5E20' : '#C62828' }};">
+                            {{ $hall->active ? 'Active' : 'Inactive' }}
+                        </span>
+                    </div>
+                    <p style="color: var(--slate-600); font-size: 14px; margin: 0 0 8px;">
+                        Capacity: <strong>{{ $hall->capacity }}</strong> standing ({{ $hall->capacity_seated ?? '—' }} seated) · Minimum: <strong>{{ $hall->min_hours }} hrs</strong> · Buffer: <strong>{{ $hall->buffer_minutes }} mins</strong>
+                    </p>
+                    @if($hall->description)
+                        <p style="color: var(--slate-600); font-size: 13px; margin: 0; max-width: 600px;">{{ Str::limit($hall->description, 120) }}</p>
+                    @endif
+                </div>
             </div>
 
             <div style="display: flex; gap: 10px; align-items: center;">

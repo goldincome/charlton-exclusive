@@ -9,7 +9,7 @@
                 Rooms made for <em style="color: var(--champagne-200);">serious conversation</em>.
             </h1>
             <p style="font-size: 19px; color: var(--mist-300); max-width: 640px;">
-                Minimum three hours, in thirty-minute increments. All room prices include VAT at 20%. Members receive their published discount.
+                Minimum one hour, in thirty-minute increments. All room prices include VAT. Members receive their published discount.
             </p>
         </div>
         <div style="flex: 1 1 420px; border-radius: 8px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.3); background: #1B2A4A;">

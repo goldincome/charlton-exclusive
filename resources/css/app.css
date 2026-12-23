@@ -264,10 +264,10 @@
     .badge-red { background: #FEE2E2; color: #991B1B; border: 1px solid #FCA5A5; }
     .badge-neutral { background: #E5E7EB; color: #374151; border: 1px solid #D1D5DB; }
 
-    .card-dark .badge-gold, .bg-\[var\(--navy-900\)\] .badge-gold, aside .badge-gold { background: rgba(201, 169, 97, .25); color: var(--champagne-200); border-color: rgba(201, 169, 97, .5); }
-    .card-dark .badge-green, .bg-\[var\(--navy-900\)\] .badge-green, aside .badge-green { background: rgba(52, 122, 88, .3); color: #A7F3D0; border-color: rgba(140, 211, 175, .5); }
-    .card-dark .badge-red, .bg-\[var\(--navy-900\)\] .badge-red, aside .badge-red { background: rgba(158, 43, 60, .3); color: #FBCFE8; border-color: rgba(240, 167, 178, .5); }
-    .card-dark .badge-neutral, .bg-\[var\(--navy-900\)\] .badge-neutral, aside .badge-neutral { background: rgba(185, 193, 211, .2); color: var(--mist-300); border-color: rgba(185, 193, 211, .4); }
+    .card-dark .badge-gold, .bg-\[var\(--navy-900\)\] .badge-gold { background: rgba(201, 169, 97, .25); color: var(--champagne-200); border-color: rgba(201, 169, 97, .5); }
+    .card-dark .badge-green, .bg-\[var\(--navy-900\)\] .badge-green { background: rgba(52, 122, 88, .3); color: #A7F3D0; border-color: rgba(140, 211, 175, .5); }
+    .card-dark .badge-red, .bg-\[var\(--navy-900\)\] .badge-red { background: rgba(158, 43, 60, .3); color: #FBCFE8; border-color: rgba(240, 167, 178, .5); }
+    .card-dark .badge-neutral, .bg-\[var\(--navy-900\)\] .badge-neutral { background: rgba(185, 193, 211, .2); color: var(--mist-300); border-color: rgba(185, 193, 211, .4); }
 
     .prose-club { max-width: 70ch; }
     .prose-club h2 { font-size: clamp(26px, 3vw, 34px); margin: 2.2rem 0 .8rem; }

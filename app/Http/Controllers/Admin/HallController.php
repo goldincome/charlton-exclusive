@@ -23,7 +23,7 @@ class HallController extends Controller
     public function index(): View
     {
         return view('admin.halls.index', [
-            'halls' => Hall::query()->withCount('rates')->orderBy('name')->get(),
+            'halls' => Hall::query()->with('images')->withCount('rates')->orderBy('name')->get(),
         ]);
     }
 

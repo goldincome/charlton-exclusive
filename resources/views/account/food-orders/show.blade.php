@@ -15,7 +15,7 @@
                 @foreach ($order->items as $item)
                     <div style="display: flex; justify-content: space-between; padding-bottom: 12px; border-bottom: 1px solid #E0D5B8;">
                         <div>
-                            <p style="font-weight: 600; margin-bottom: 4px;">{{ $item->menuItem->name }}</p>
+                            <p style="font-weight: 600; margin-bottom: 4px;">{{ $item->menuItem?->name ?? 'Menu item' }}</p>
                             <p style="font-size: 14px; color: var(--slate-600);">Quantity: {{ $item->quantity }}</p>
                         </div>
                         <p style="font-weight: 600;">£{{ number_format(($item->unit_price * $item->quantity) / 100, 2) }}</p>

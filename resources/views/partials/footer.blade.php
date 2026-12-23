@@ -35,7 +35,7 @@
                     <a href="{{ route('dining') }}">Dining & Tables</a>
                     <a href="{{ route('events.index') }}">Events</a>
                     <a href="{{ route('contact') }}">Contact</a>
-                    <a href="{{ route('account.applications.start') }}">Request an invitation</a>
+                    <a href="{{ route('account.applications.start') }}">Request Membership</a>
                 </div>
             </div>
 

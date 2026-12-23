@@ -646,7 +646,12 @@ class TableCartBookingTest extends TestCase
             ->assertSee('Table TBL-07')
             ->assertSee('The Boardroom')
             ->assertSee('Club Supper')
-            ->assertDontSee('>Booking</h3>', false);
+            ->assertDontSee('>Booking</h3>', false)
+            ->assertSee('href="'.route('membership.index').'"', false)
+            ->assertSee('href="'.route('rooms.index').'"', false)
+            ->assertSee('href="'.route('events.index').'"', false)
+            ->assertSee('href="'.route('dining').'"', false)
+            ->assertSee('href="'.route('contact').'"', false);
     }
 
     private function makeBookableTableItem(DiningTable $table): BookableItem
