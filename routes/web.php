@@ -4,7 +4,7 @@ use App\Http\Controllers\Account\ApplicationController;
 use App\Http\Controllers\Account\CartController;
 use App\Http\Controllers\Account\DashboardController;
 use App\Http\Controllers\Account\InvoiceController;
-use App\Http\Controllers\Account\MembershipUpgradeController;
+use App\Http\Controllers\Account\JournalController as AccountJournalController;
 use App\Http\Controllers\Account\ProfileController;
 use App\Http\Controllers\Admin\ApplicationController as AdminApplicationController;
 use App\Http\Controllers\Admin\BankHolidayController;
@@ -161,8 +161,12 @@ Route::middleware(['auth', 'verified', 'noindex'])->prefix('account')->name('acc
     Route::post('/applications/{application}/pay', [ApplicationController::class, 'startPayment'])->name('applications.pay.start');
     Route::get('/applications/{application}/payment-success', [ApplicationController::class, 'paymentSuccess'])->name('applications.payment-success');
 
-    Route::get('/membership/upgrade/{plan?}', [MembershipUpgradeController::class, 'show'])->name('membership.upgrade');
-    Route::post('/membership/upgrade', [MembershipUpgradeController::class, 'store'])->name('membership.upgrade.store');
+    Route::get('/membership/upgrade/{plan?}', [\App\Http\Controllers\Account\MembershipUpgradeController::class, 'show'])->name('membership.upgrade');
+    Route::post('/membership/upgrade', [\App\Http\Controllers\Account\MembershipUpgradeController::class, 'store'])->name('membership.upgrade.store');
+
+    Route::get('/journal', [AccountJournalController::class, 'index'])->name('journal.index');
+    Route::get('/journal/create', [AccountJournalController::class, 'create'])->name('journal.create');
+    Route::post('/journal', [AccountJournalController::class, 'store'])->name('journal.store');
 });
 
 /*
@@ -249,6 +253,9 @@ Route::middleware(['auth', 'verified', 'noindex', 'role:admin'])->prefix('admin'
 
     Route::get('/gallery', [AdminGalleryController::class, 'index'])->name('gallery.index');
     Route::post('/gallery/albums', [AdminGalleryController::class, 'storeAlbum'])->name('gallery.albums.store');
+    Route::get('/gallery/albums/{album}', [AdminGalleryController::class, 'showAlbum'])->name('gallery.albums.show');
+    Route::put('/gallery/albums/{album}', [AdminGalleryController::class, 'updateAlbum'])->name('gallery.albums.update');
+    Route::delete('/gallery/albums/{album}', [AdminGalleryController::class, 'destroyAlbum'])->name('gallery.albums.destroy');
     Route::post('/gallery/albums/{album}/upload', [AdminGalleryController::class, 'upload'])->name('gallery.upload');
     Route::patch('/gallery/photos/{photo}/visibility', [AdminGalleryController::class, 'updateVisibility'])->name('gallery.visibility');
     Route::delete('/gallery/photos/{photo}', [AdminGalleryController::class, 'destroyPhoto'])->name('gallery.destroy');
@@ -264,6 +271,10 @@ Route::middleware(['auth', 'verified', 'noindex', 'role:admin'])->prefix('admin'
 
     Route::get('/content/journal', [ContentController::class, 'journal'])->name('content.journal');
     Route::post('/content/journal', [ContentController::class, 'storePost'])->name('content.journal.store');
+    Route::put('/content/journal/{journal}', [ContentController::class, 'updatePost'])->name('content.journal.update');
+    Route::delete('/content/journal/{journal}', [ContentController::class, 'destroyPost'])->name('content.journal.destroy');
+    Route::post('/content/journal/{journal}/approve', [ContentController::class, 'approvePost'])->name('content.journal.approve');
+    Route::post('/content/journal/{journal}/toggle', [ContentController::class, 'toggleJournalActive'])->name('content.journal.toggle');
     Route::get('/content/faqs', [ContentController::class, 'faqs'])->name('content.faqs');
     Route::post('/content/faqs', [ContentController::class, 'storeFaq'])->name('content.faqs.store');
     Route::get('/content/team', [ContentController::class, 'team'])->name('content.team');

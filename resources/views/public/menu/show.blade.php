@@ -1,6 +1,6 @@
 @extends('layouts.public', [
-    'title' => $item->name.' | Menu | Charlton Exclusive Club',
-    'description' => \Illuminate\Support\Str::limit($item->description ?: $item->name.' at Charlton Exclusive Club. Choose a quantity, date, time and table, then add it to your cart.', 160),
+    'title' => $item->name.' | Menu | London Exclusive Club',
+    'description' => \Illuminate\Support\Str::limit($item->description ?: $item->name.' at London Exclusive Club. Choose a quantity, date, time and table, then add it to your cart.', 160),
     'ogImage' => $item->image_path ? route('media.public', $item->image_path) : asset('images/og-default.jpg'),
 ])
 

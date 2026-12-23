@@ -15,7 +15,7 @@
         'eventAttendanceMode' => 'https://schema.org/OfflineEventAttendanceMode',
         'location' => [
             '@type' => 'Place',
-            'name' => $event->venue ?: 'Charlton Exclusive Club',
+            'name' => $event->venue ?: 'London Exclusive Club',
             'address' => [
                 '@type' => 'PostalAddress',
                 'streetAddress' => 'Unit 6, Block 3 Woolwich, Dockyard Industrial Estate, Woolwich Church St',

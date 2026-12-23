@@ -1,4 +1,4 @@
-# 🎉 PROJECT COMPLETE - Charlton Exclusive Club
+# 🎉 PROJECT COMPLETE - London Exclusive Club
 
 **Built:** October 27, 2026  
 **Status:** ✅ FULLY FUNCTIONAL  
@@ -10,7 +10,7 @@
 
 **Admin Access:**
 ```
-Email: admin@charltonexclusiveclub.co.uk
+Email: admin@londonexclusiveclub.co.uk
 Password: password
 ```
 
@@ -268,7 +268,7 @@ npm run build
 
 ## 🎯 Mission Accomplished
 
-The Charlton Exclusive Club application is **complete, tested, and ready for use**.
+The London Exclusive Club application is **complete, tested, and ready for use**.
 
 All core features are working:
 - Public website ✅
@@ -289,6 +289,6 @@ All core features are working:
 
 ---
 
-*Charlton Exclusive Club Management System*  
+*London Exclusive Club Management System*  
 *Built October 27, 2026*  
 *Laravel 13 · PHP 8.3 · MySQL · Stripe*

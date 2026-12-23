@@ -22,7 +22,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
-    <title>{{ $title ?? 'Dashboard' }} · Charlton Exclusive Club</title>
+    <title>{{ $title ?? 'Dashboard' }} · London Exclusive Club</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body style="background: var(--ivory-50); color: var(--ink-900); font-family: var(--font-body); margin: 0;">
@@ -32,7 +32,7 @@
     <aside style="width: 260px; background: var(--navy-900); color: var(--ivory-100); padding: 24px 0; flex-shrink: 0;">
         <div style="padding: 0 24px 24px; border-bottom: 1px solid rgba(201,169,97,.25);">
             <a href="{{ route('home') }}" style="font-family: var(--font-display); font-size: 20px; color: var(--champagne-200); text-decoration: none;">
-                Charlton Exclusive
+                London Exclusive
             </a>
         </div>
 
@@ -46,6 +46,7 @@
                 <a href="{{ route('account.invoices.index') }}" class="panel-nav-link {{ request()->routeIs('account.invoices.*') ? 'active' : '' }}">Invoices</a>
                 <a href="{{ route('account.applications.index') }}" class="panel-nav-link {{ request()->routeIs('account.applications.*') || request()->routeIs('account.membership.*') ? 'active' : '' }}">My membership</a>
                 <a href="{{ route('account.profile.edit') }}" class="panel-nav-link {{ request()->routeIs('account.profile.*') ? 'active' : '' }}">My profile</a>
+                <a href="{{ route('account.journal.index') }}" class="panel-nav-link {{ request()->routeIs('account.journal.*') ? 'active' : '' }}">My journal articles</a>
                 <div style="border-top: 1px solid rgba(201,169,97,.15); margin: 16px 24px;"></div>
                 <a href="{{ route('home') }}" class="panel-nav-link">← Back to public site</a>
             @elseif (request()->routeIs('staff.*'))
@@ -78,9 +79,10 @@
                 <a href="{{ route('admin.sections.index') }}" class="panel-nav-link {{ request()->routeIs('admin.sections.*') ? 'active' : '' }}">Sections</a>
                 <a href="{{ route('admin.menu.index') }}" class="panel-nav-link {{ request()->routeIs('admin.menu.*') ? 'active' : '' }}">Menu</a>
                 <a href="{{ route('admin.gallery.index') }}" class="panel-nav-link {{ request()->routeIs('admin.gallery.*') ? 'active' : '' }}">Gallery</a>
+                <a href="{{ route('admin.content.journal') }}" class="panel-nav-link {{ request()->routeIs('admin.content.journal') ? 'active' : '' }}">Journal</a>
                 <a href="{{ route('admin.invoices.index') }}" class="panel-nav-link {{ request()->routeIs('admin.invoices.*') ? 'active' : '' }}">Invoices</a>
                 <div style="border-top: 1px solid rgba(201,169,97,.15); margin: 16px 24px;"></div>
-                <a href="{{ route('admin.content.journal') }}" class="panel-nav-link {{ request()->routeIs('admin.content.*') ? 'active' : '' }}">Content</a>
+                <a href="{{ route('admin.content.journal') }}" class="panel-nav-link {{ request()->routeIs('admin.content.*') && !request()->routeIs('admin.content.journal') ? 'active' : '' }}">Content</a>
                 <a href="{{ route('admin.settings.index') }}" class="panel-nav-link {{ request()->routeIs('admin.settings.*') ? 'active' : '' }}">Settings</a>
                 <a href="{{ route('admin.operating-hours.index') }}" class="panel-nav-link {{ request()->routeIs('admin.operating-hours.*') ? 'active' : '' }}">Operating hours</a>
                 <a href="{{ route('admin.off-dates.index') }}" class="panel-nav-link {{ request()->routeIs('admin.off-dates.*') ? 'active' : '' }}">Off-dates</a>

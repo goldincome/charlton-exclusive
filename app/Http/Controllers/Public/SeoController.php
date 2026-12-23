@@ -128,7 +128,7 @@ class SeoController extends Controller
 
     public function llms(): Response
     {
-        $body = "# Charlton Exclusive Club\n\n";
+        $body = "# London Exclusive Club\n\n";
         $body .= 'A private members\' club in Charlton, South East London: dining, sports sections, events and meeting rooms.'."\n\n";
         $body .= "## Key pages\n\n";
         foreach ([

@@ -4,7 +4,7 @@
 <div class="container" style="max-width: 700px; margin: 60px auto; padding: 0 20px;">
     <div class="card-light" style="padding: 40px; background: #fff; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.08);">
         <header style="text-align: center; margin-bottom: 32px;">
-            <p style="text-transform: uppercase; letter-spacing: 2px; font-size: 12px; color: var(--claret-700); margin-bottom: 8px;">Charlton Exclusive Club Invitation</p>
+            <p style="text-transform: uppercase; letter-spacing: 2px; font-size: 12px; color: var(--claret-700); margin-bottom: 8px;">London Exclusive Club Invitation</p>
             <h1 style="font-size: 32px; margin: 0 0 8px;">You're Invited!</h1>
             <p style="color: var(--slate-600); font-size: 16px;">Hosted by <strong>{{ $booking->user?->name ?? 'Member' }}</strong> for <strong>{{ $booking->bookingableName() }}</strong></p>
         </header>
@@ -46,7 +46,7 @@
                 <div style="background: #e6f4ea; border: 1px solid #ceead6; padding: 24px; border-radius: 8px; text-align: center; color: #137333; margin-bottom: 24px;">
                     <h2 style="font-size: 22px; margin-bottom: 8px;">Attendance Confirmed!</h2>
                     <p style="font-size: 16px; margin-bottom: 12px;">Your access code is: <strong style="font-size: 20px; background: #fff; padding: 4px 12px; border: 1px dashed #137333; border-radius: 4px;">{{ $invitation->code }}</strong></p>
-                    <p style="font-size: 14px; margin: 0;">Please present this access code or QR code upon arrival at Charlton Exclusive Club.</p>
+                    <p style="font-size: 14px; margin: 0;">Please present this access code or QR code upon arrival at London Exclusive Club.</p>
                 </div>
             @elseif ($invitation->status === 'suspended')
                 <div style="background: #fef7e0; border: 1px solid #fef1c7; padding: 24px; border-radius: 8px; text-align: center; color: #b06000; margin-bottom: 24px;">

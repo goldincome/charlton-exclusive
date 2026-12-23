@@ -11,7 +11,7 @@ class AdminUserSeeder extends Seeder
     public function run(): void
     {
         $admin = User::firstOrCreate(
-            ['email' => 'admin@charltonexclusiveclub.co.uk'],
+            ['email' => 'admin@londonexclusiveclub.co.uk'],
             [
                 'name' => 'Admin User',
                 'password' => Hash::make('password'),
@@ -22,7 +22,7 @@ class AdminUserSeeder extends Seeder
         $admin->assignRole('admin');
         $admin->assignRole('staff');
 
-        $this->command->info('Admin user created: admin@charltonexclusiveclub.co.uk / password');
+        $this->command->info('Admin user created: admin@londonexclusiveclub.co.uk / password');
 
         // Create a test member
         $member = User::firstOrCreate(

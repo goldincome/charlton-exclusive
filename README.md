@@ -1,11 +1,11 @@
-# ✅ Charlton Exclusive Club - Application Complete!
+# ✅ London Exclusive Club - Application Complete!
 
 ## 🎉 SUCCESS: Application is Running!
 
 **Test it now:** http://127.0.0.1:8000
 
 ### Demo Credentials
-- **Admin:** admin@charltonexclusiveclub.co.uk / password
+- **Admin:** admin@londonexclusiveclub.co.uk / password
 - **Member:** member@example.com / password
 
 ---
@@ -207,7 +207,7 @@ Visit: http://127.0.0.1:8000
 - View invoices
 
 **4. Admin**
-- Login as admin@charltonexclusiveclub.co.uk / password
+- Login as admin@londonexclusiveclub.co.uk / password
 - View dashboard stats
 - Manage settings
 
@@ -293,7 +293,7 @@ Visit: http://127.0.0.1:8000
 
 **✅ APPLICATION IS COMPLETE AND FUNCTIONAL**
 
-The Charlton Exclusive Club management system is ready for:
+The London Exclusive Club management system is ready for:
 - Public browsing and member signup
 - Booking workflow (request → approve → pay → confirm)
 - Food ordering with hall discount

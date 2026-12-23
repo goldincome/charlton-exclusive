@@ -15,7 +15,7 @@
 @endphp
 
 <header style="margin-bottom: 32px;">
-    <p class="eyebrow" style="font-size: 12px; color: var(--claret-700); margin-bottom: 8px;">Charlton Exclusive Club</p>
+    <p class="eyebrow" style="font-size: 12px; color: var(--claret-700); margin-bottom: 8px;">London Exclusive Club</p>
     <h1 style="font-size: 34px; margin: 0 0 10px;">Application pending review</h1>
     <p style="color: var(--slate-600); max-width: 720px;">
         Thank you for registering, {{ auth()->user()->name }}. To become a member you need to submit a membership application.

@@ -15,8 +15,8 @@
 
 <header style="background: var(--navy-900); border-bottom: 1px solid rgba(201,169,97,.3); position: sticky; top: 0; z-index: 50;">
     <div class="container-x" style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 14px;">
-        <a href="{{ route('home') }}" aria-label="Charlton Exclusive Club — home" style="display: flex; flex-direction: column; line-height: 1.1; flex-shrink: 0;">
-            <span style="font-family: var(--font-display); font-size: 24px; font-weight: 600; color: var(--ivory-100);">Charlton</span>
+        <a href="{{ route('home') }}" aria-label="London Exclusive Club — home" style="display: flex; flex-direction: column; line-height: 1.1; flex-shrink: 0;">
+            <span style="font-family: var(--font-display); font-size: 24px; font-weight: 600; color: var(--ivory-100);">London</span>
             <span class="eyebrow" style="font-size: 10px; color: var(--gold-500);">Exclusive Club</span>
         </a>
 

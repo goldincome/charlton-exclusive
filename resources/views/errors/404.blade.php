@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
-    <title>Page not found · Charlton Exclusive Club</title>
+    <title>Page not found · London Exclusive Club</title>
     @vite(['resources/css/app.css'])
 </head>
 <body style="background: var(--navy-900); color: var(--ivory-100); font-family: var(--font-body); margin: 0; display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 32px;">

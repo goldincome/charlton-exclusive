@@ -11,7 +11,7 @@
             </p>
 
             <address style="font-style: normal; margin-bottom: 24px;">
-                Charlton Exclusive Club<br>
+                London Exclusive Club<br>
                 Unit 6, Block 3 Woolwich<br>
                 Dockyard Industrial Estate<br>
                 Woolwich Church St<br>
@@ -19,7 +19,7 @@
             </address>
 
             <p style="margin-bottom: 8px;"><a href="tel:+442032474747" class="link-gold">+44 (0) 2032 474747</a></p>
-            <p style="margin-bottom: 24px;"><a href="mailto:info@charltonexclusiveclub.co.uk" class="link-gold">info@charltonexclusiveclub.co.uk</a></p>
+            <p style="margin-bottom: 24px;"><a href="mailto:info@londonexclusiveclub.co.uk" class="link-gold">info@londonexclusiveclub.co.uk</a></p>
 
             <p style="font-size: 14px; color: var(--mist-300);">
                 We aim to reply within 14 days. Membership applications are made through the online application form.

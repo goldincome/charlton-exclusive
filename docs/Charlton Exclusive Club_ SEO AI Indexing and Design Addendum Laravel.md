@@ -1,4 +1,4 @@
-# Charlton Exclusive Club: SEO, AI Indexing and Design Addendum
+# London Exclusive Club: SEO, AI Indexing and Design Addendum
 
 Companion to Specification v3.2 (Laravel Edition). Applies to the **public website only**. The admin, staff and member panels, checkout and account areas are explicitly excluded (see section 12).
 
@@ -63,7 +63,7 @@ The registered address is **SE18 5PQ (Woolwich postcode)**, but the club trades 
 | Events and venue | private event venue Charlton; party venue South East London; corporate event space Woolwich; venue hire Greenwich | `/events/`, `/meeting-rooms/` |
 | Dining | private dining Charlton; group dining Greenwich; party food ordering Woolwich | `/dining/` |
 | Sections | snooker club Charlton; tennis club Woolwich; gym membership Greenwich (only the sections that exist) | each section page |
-| Brand | charlton exclusive club; century dining room | Home, `/dining/` |
+| Brand | London Exclusive club; century dining room | Home, `/dining/` |
 
 One primary keyword per page; secondary terms placed naturally. No keyword stuffing.
 
@@ -75,10 +75,10 @@ Every public page needs: a unique `<title>` (aim 60 characters or fewer), unique
 
 | Page | Title | Meta description |
 | --- | --- | --- |
-| Home | Charlton Exclusive Club \| Private Members' Club, SE London | A private members' club in Charlton, South East London: dining, sports sections, events and meeting rooms. Apply for membership today. |
+| Home | London Exclusive Club \| Private Members' Club, SE London | A private members' club in Charlton, South East London: dining, sports sections, events and meeting rooms. Apply for membership today. |
 | Meeting rooms | Meeting Room Hire in Charlton & Woolwich \| CEC | Hire elegant meeting rooms in Charlton, SE London from 3 hours. VAT-inclusive hourly rates, AV equipment and dining on site. Request your date online. |
-| Area page | Meeting Rooms Near Greenwich \| Charlton Exclusive Club | Looking for meeting room hire near Greenwich? \[Travel time and route\] to our Charlton venue. View rooms, rates and book. |
-| Events | Events at Charlton Exclusive Club \| What's On | \[Upcoming event types and dates, ticket info\] |
+| Area page | Meeting Rooms Near Greenwich \| London Exclusive Club | Looking for meeting room hire near Greenwich? \[Travel time and route\] to our Charlton venue. View rooms, rates and book. |
+| Events | Events at London Exclusive Club \| What's On | \[Upcoming event types and dates, ticket info\] |
 
 Titles and descriptions are editable fields per room, event, section and article (section 14).
 
@@ -252,7 +252,7 @@ Search Console (queries, indexing, CWV), Bing Webmaster Tools, GBP insights, con
 
 **Primary tagline:** "A private address in South East London." Alternatives: "Belong somewhere remarkable." / "Where Charlton meets."
 
-**Tone of voice:** warm, assured, plain English. Short sentences. Invitation, not hard sell ("Request an invitation", "Reserve your date").
+**Tone of voice:** warm, assured, plain English. Short sentences. Invitation, not hard sell ("Request Membership", "Reserve your date").
 
 ## 16. Palette (WCAG contrast checked)
 
@@ -295,7 +295,7 @@ Measured contrasts: ivory on navy 16.03:1; gold on navy 8.17:1; ink on ivory 14.
 
 ## 19. Layout and components
 
-**Home page order:** (1) hero with tagline, one primary CTA "Request an invitation" and one secondary "Hire a room"; (2) three pillars: Dine, Gather, Belong; (3) membership teaser with categories; (4) meeting rooms with rates; (5) events carousel; (6) gallery strip; (7) testimonials and trust bar (real); (8) location with map and travel info; (9) final CTA band; (10) footer with NAP, links, legal.
+**Home page order:** (1) hero with tagline, one primary CTA "Request Membership" and one secondary "Hire a room"; (2) three pillars: Dine, Gather, Belong; (3) membership teaser with categories; (4) meeting rooms with rates; (5) events carousel; (6) gallery strip; (7) testimonials and trust bar (real); (8) location with map and travel info; (9) final CTA band; (10) footer with NAP, links, legal.
 
 | Component | Style |
 | --- | --- |

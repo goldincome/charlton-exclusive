@@ -38,7 +38,7 @@ class StripeController extends Controller
                 'line_items' => [[
                     'price_data' => [
                         'currency' => 'gbp',
-                        'product_data' => ['name' => 'Charlton Exclusive Club — Invoice '.$invoice->number],
+                        'product_data' => ['name' => 'London Exclusive Club — Invoice '.$invoice->number],
                         'unit_amount' => $invoice->total,
                     ],
                     'quantity' => 1,

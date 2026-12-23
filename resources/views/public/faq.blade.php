@@ -5,7 +5,7 @@
     <div class="container-x">
         <p class="eyebrow" style="color: var(--gold-500);">Questions</p>
         <h1 style="font-size: clamp(36px, 4.6vw, 56px); margin: 18px 0 20px;">Frequently asked</h1>
-        <p style="font-size: 18px; color: var(--mist-300); max-width: 640px;">If your question is not answered here, write to <a href="mailto:info@charltonexclusiveclub.co.uk" class="link-gold">info@charltonexclusiveclub.co.uk</a>.</p>
+        <p style="font-size: 18px; color: var(--mist-300); max-width: 640px;">If your question is not answered here, write to <a href="mailto:info@londonexclusiveclub.co.uk" class="link-gold">info@londonexclusiveclub.co.uk</a>.</p>
     </div>
 </section>
 

@@ -9,11 +9,17 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class JournalPost extends Model
 {
     protected $fillable = [
-        'title', 'slug', 'excerpt', 'body', 'author_profile_id',
-        'seo_title', 'seo_description', 'og_image', 'published_at',
+        'title', 'slug', 'excerpt', 'body', 'author_profile_id', 'user_id',
+        'is_approved', 'is_active', 'seo_title', 'seo_description', 'seo_keywords',
+        'geo_region', 'geo_placename', 'og_image', 'published_at',
     ];
 
     protected $casts = ['published_at' => 'datetime'];
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
 
     public function author(): BelongsTo
     {
@@ -22,6 +28,9 @@ class JournalPost extends Model
 
     public function scopePublished(Builder $query): Builder
     {
-        return $query->whereNotNull('published_at')->where('published_at', '<=', now());
+        return $query->where('is_active', true)
+            ->where('is_approved', true)
+            ->whereNotNull('published_at')
+            ->where('published_at', '<=', now());
     }
 }

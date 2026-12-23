@@ -310,7 +310,7 @@ class MembershipService
                 app(MailService::class)->send(
                     'membership_cancelled',
                     $membership->user,
-                    'Your Charlton Exclusive membership has been cancelled',
+                    'Your London Exclusive membership has been cancelled',
                     [
                         'greeting' => 'Hello '.($membership->user->name ?: 'there').',',
                         'planName' => $membership->plan?->name ?? 'Membership',

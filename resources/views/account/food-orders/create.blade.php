@@ -76,7 +76,7 @@
 
     <div class="card-light">
         <h2 style="font-size: 22px; margin-bottom: 20px;">Select items</h2>
-        <p style="color: var(--slate-600); margin-bottom: 20px;">Choose from the dining menu. Prices include VAT</p>
+        <p style="color: var(--slate-600); margin-bottom: 20px;">Choose from the dining menu. Prices include VAT.</p>
         
         <div id="menu-items" style="display: grid; gap: 14px;">
             @foreach ($items as $item)

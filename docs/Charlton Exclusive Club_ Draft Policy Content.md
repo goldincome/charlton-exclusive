@@ -1,4 +1,4 @@
-# Charlton Exclusive Club: Draft Policy Content
+# London Exclusive Club: Draft Policy Content
 
 **Drafts only.** Club name, address, phone and email are filled in. Still to supply: \[COMPANY NUMBER\], \[VAT NUMBER\] and \[ICO REGISTRATION NUMBER\]. Have a UK solicitor review the Terms, Privacy Policy and Cookie Policy before launch. Seed them as version 1.0 in the `legal_document` table (Laravel database seeder).
 
@@ -28,7 +28,7 @@ Remaining placeholders: \[COMPANY NUMBER\], \[VAT NUMBER\], \[ICO REGISTRATION N
 
 ## 2. Terms and Conditions
 
-**1. About us.** This website is operated by Charlton Exclusive Club, \[COMPANY NUMBER\], Unit 6, Block 3 Woolwich, Dockyard Industrial Estate, Woolwich Church St, Charlton, London SE18 5PQ ("the Club"). \[VAT NUMBER\]. Contact: +44 (0) 2032 474747.
+**1. About us.** This website is operated by London Exclusive Club, \[COMPANY NUMBER\], Unit 6, Block 3 Woolwich, Dockyard Industrial Estate, Woolwich Church St, Charlton, London SE18 5PQ ("the Club"). \[VAT NUMBER\]. Contact: +44 (0) 2032 474747.
 
 **2. Using the platform.** You must be 18 or over to register, apply or book. You must give accurate information and keep your login secure. You are responsible for activity under your account.
 
@@ -56,7 +56,7 @@ Remaining placeholders: \[COMPANY NUMBER\], \[VAT NUMBER\], \[ICO REGISTRATION N
 
 **10. Changes and termination.** The Club may update these terms and the platform. Continued use after changes means you accept them. The Club may suspend or close accounts that breach these terms.
 
-**11. Complaints.** Contact [info@charltonexclusiveclub.co.uk](mailto:info@charltonexclusiveclub.co.uk) or write to Unit 6, Block 3 Woolwich, Dockyard Industrial Estate, Woolwich Church St, Charlton, London SE18 5PQ. We will respond within 14 days.
+**11. Complaints.** Contact [info@londonexclusiveclub.co.uk](mailto:info@londonexclusiveclub.co.uk) or write to Unit 6, Block 3 Woolwich, Dockyard Industrial Estate, Woolwich Church St, Charlton, London SE18 5PQ. We will respond within 14 days.
 
 **12. Governing law.** These terms are governed by the laws of England and Wales and the courts of England and Wales have jurisdiction. If you are a consumer in Scotland or Northern Ireland, you may also use your local courts.
 
@@ -64,7 +64,7 @@ Remaining placeholders: \[COMPANY NUMBER\], \[VAT NUMBER\], \[ICO REGISTRATION N
 
 ## 3. Privacy Policy (UK GDPR)
 
-**Who we are.** Charlton Exclusive Club (Unit 6, Block 3 Woolwich, Dockyard Industrial Estate, Woolwich Church St, Charlton, London SE18 5PQ) is the data controller. Contact: [info@charltonexclusiveclub.co.uk](mailto:info@charltonexclusiveclub.co.uk). ICO registration: \[ICO REGISTRATION NUMBER\].
+**Who we are.** London Exclusive Club (Unit 6, Block 3 Woolwich, Dockyard Industrial Estate, Woolwich Church St, Charlton, London SE18 5PQ) is the data controller. Contact: [info@londonexclusiveclub.co.uk](mailto:info@londonexclusiveclub.co.uk). ICO registration: \[ICO REGISTRATION NUMBER\].
 
 **What we collect**
 
@@ -104,9 +104,9 @@ Remaining placeholders: \[COMPANY NUMBER\], \[VAT NUMBER\], \[ICO REGISTRATION N
 - Gallery photos: until removed.
 - Audit logs: 6 years.
 
-**Your rights.** You can ask to access, correct or delete your data, restrict or object to processing, withdraw consent, or request a portable copy. Contact [info@charltonexclusiveclub.co.uk](mailto:info@charltonexclusiveclub.co.uk); we respond within one month. We cannot delete records we must keep by law (e.g. financial records). If you are unhappy, you can complain to the Information Commissioner's Office (ico.org.uk, 0303 123 1113).
+**Your rights.** You can ask to access, correct or delete your data, restrict or object to processing, withdraw consent, or request a portable copy. Contact [info@londonexclusiveclub.co.uk](mailto:info@londonexclusiveclub.co.uk); we respond within one month. We cannot delete records we must keep by law (e.g. financial records). If you are unhappy, you can complain to the Information Commissioner's Office (ico.org.uk, 0303 123 1113).
 
-**Photos.** Admin selects which photos appear and whether they are public or members-only. To ask for a photo to be removed, email [info@charltonexclusiveclub.co.uk](mailto:info@charltonexclusiveclub.co.uk) and we will act promptly.
+**Photos.** Admin selects which photos appear and whether they are public or members-only. To ask for a photo to be removed, email [info@londonexclusiveclub.co.uk](mailto:info@londonexclusiveclub.co.uk) and we will act promptly.
 
 **Security.** Encryption in transit and at rest, role-based access, MFA for staff, audit logging. We will notify the ICO and affected individuals of qualifying breaches.
 
@@ -129,7 +129,7 @@ Remaining placeholders: \[COMPANY NUMBER\], \[VAT NUMBER\], \[ICO REGISTRATION N
 
 **Your choices.** Use the banner on your first visit to accept all, reject non-essential, or choose categories. You can change your choice at any time through "Cookie settings" in the footer, and you can block or delete cookies in your browser (some features may stop working). Your choices are stored for 12 months.
 
-Contact: [info@charltonexclusiveclub.co.uk](mailto:info@charltonexclusiveclub.co.uk).
+Contact: [info@londonexclusiveclub.co.uk](mailto:info@londonexclusiveclub.co.uk).
 
 ---
 
@@ -139,7 +139,7 @@ Contact: [info@charltonexclusiveclub.co.uk](mailto:info@charltonexclusiveclub.co
 
 Dear \[Mr/Ms SURNAME\],
 
-**Your application for membership of Charlton Exclusive Club**
+**Your application for membership of London Exclusive Club**
 
 Thank you for applying for \[CATEGORY\] membership and for attending your interview on \[DATE\]. The Screening Committee considered your application, and the Club has decided that it cannot offer you membership at this time.
 
@@ -149,10 +149,10 @@ You may re-apply, at no charge, when you can provide satisfactory evidence that 
 
 The application fee you paid is not refundable, in line with the Terms and Conditions.
 
-Yours sincerely, \[NAME\], \[TITLE\] On behalf of the Screening Committee, Charlton Exclusive Club
+Yours sincerely, \[NAME\], \[TITLE\] On behalf of the Screening Committee, London Exclusive Club
 
 ---
 
 ## 6. Invoice / receipt template
 
-Sequential number: CEC-\[YYYY\]-\[000001\] · Date · Charlton Exclusive Club, Unit 6, Block 3 Woolwich, Dockyard Industrial Estate, Woolwich Church St, Charlton, London SE18 5PQ, \[VAT NUMBER or none\] Billed to: name, address/email | Description | Qty | Unit | Net | VAT % | VAT | Gross | Totals: Net, VAT per rate, **Total paid** (£) · Paid by: card via Stripe · Reference: \[Stripe payment ID\] · Refunds: \[if any\] Footer: "Membership fees are outside the scope of VAT."
+Sequential number: CEC-\[YYYY\]-\[000001\] · Date · London Exclusive Club, Unit 6, Block 3 Woolwich, Dockyard Industrial Estate, Woolwich Church St, Charlton, London SE18 5PQ, \[VAT NUMBER or none\] Billed to: name, address/email | Description | Qty | Unit | Net | VAT % | VAT | Gross | Totals: Net, VAT per rate, **Total paid** (£) · Paid by: card via Stripe · Reference: \[Stripe payment ID\] · Refunds: \[if any\] Footer: "Membership fees are outside the scope of VAT."

@@ -1,10 +1,10 @@
 @php
     use App\Models\AppConfig;
 
-    $clubName = 'Charlton Exclusive Club';
+    $clubName = 'London Exclusive Club';
     $clubAddress = 'Unit 6, Block 3 Woolwich, Dockyard Industrial Estate, Woolwich Church St, Charlton, London SE18 5PQ';
     $clubPhone = '+44 (0) 2032 474747';
-    $clubEmail = 'info@charltonexclusiveclub.co.uk';
+    $clubEmail = 'info@londonexclusiveclub.co.uk';
 
     $pageTitle = $title ?? $clubName.' | Private Members\' Club, SE London';
     $pageDescription = $description ?? 'A private members\' club in Charlton, South East London: dining, sports sections, events and meeting rooms. Apply for membership today.';

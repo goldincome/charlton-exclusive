@@ -21,7 +21,7 @@
 <body style="padding: 40px 50px;">
     <div style="display: flex; justify-content: space-between; margin-bottom: 32px;">
         <div>
-            <h1 style="font-family: 'Georgia', serif; color: #7A1F2E;">Charlton Exclusive Club</h1>
+            <h1 style="font-family: 'Georgia', serif; color: #7A1F2E;">London Exclusive Club</h1>
             <p style="font-size: 9pt; color: #64748B; margin-top: 4px;">
                 Unit 6, Block 3 Woolwich<br>
                 Dockyard Industrial Estate<br>
@@ -112,12 +112,12 @@
 
     <div style="margin-top: 48px; padding-top: 16px; border-top: 1px solid #E2E8F0; font-size: 8pt; color: #64748B;">
         <p>
-            Charlton Exclusive Club · Company no. {{ \App\Models\AppConfig::get('company_number', '[NUMBER]') }} · 
+            London Exclusive Club · Company no. {{ \App\Models\AppConfig::get('company_number', '[NUMBER]') }} · 
             VAT no. {{ \App\Models\AppConfig::get('vat_number', '[NUMBER]') }}
         </p>
         <p style="margin-top: 8px;">
             @if ($invoice->status === 'unpaid')
-                Payment is due within 72 hours of approval. For queries, contact info@charltonexclusiveclub.co.uk.
+                Payment is due within 72 hours of approval. For queries, contact info@londonexclusiveclub.co.uk.
             @else
                 Thank you for your payment.
             @endif

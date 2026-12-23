@@ -33,12 +33,64 @@ class ContentController extends Controller
             'author_profile_id' => ['nullable', 'exists:author_profiles,id'],
             'seo_title' => ['nullable', 'string', 'max:190'],
             'seo_description' => ['nullable', 'string', 'max:190'],
+            'seo_keywords' => ['nullable', 'string', 'max:190'],
+            'geo_region' => ['nullable', 'string', 'max:100'],
+            'geo_placename' => ['nullable', 'string', 'max:100'],
             'published_at' => ['nullable', 'date'],
         ]);
 
-        JournalPost::query()->create($data + ['slug' => Str::slug($data['title'])]);
+        JournalPost::query()->create($data + [
+            'slug' => Str::slug($data['title']),
+            'is_approved' => true,
+            'is_active' => true,
+            'published_at' => $data['published_at'] ?? now(),
+        ]);
 
-        return back()->with('status', 'Journal post saved.');
+        return back()->with('status', 'Journal post created and published.');
+    }
+
+    public function updatePost(Request $request, JournalPost $journal): RedirectResponse
+    {
+        $data = $request->validate([
+            'title' => ['required', 'string', 'max:190'],
+            'excerpt' => ['nullable', 'string', 'max:300'],
+            'body' => ['required', 'string'],
+            'author_profile_id' => ['nullable', 'exists:author_profiles,id'],
+            'seo_title' => ['nullable', 'string', 'max:190'],
+            'seo_description' => ['nullable', 'string', 'max:190'],
+            'seo_keywords' => ['nullable', 'string', 'max:190'],
+            'geo_region' => ['nullable', 'string', 'max:100'],
+            'geo_placename' => ['nullable', 'string', 'max:100'],
+            'published_at' => ['nullable', 'date'],
+        ]);
+
+        $journal->update($data);
+
+        return back()->with('status', 'Journal post updated.');
+    }
+
+    public function destroyPost(JournalPost $journal): RedirectResponse
+    {
+        $journal->delete();
+
+        return back()->with('status', 'Journal post deleted.');
+    }
+
+    public function approvePost(JournalPost $journal): RedirectResponse
+    {
+        $journal->update([
+            'is_approved' => true,
+            'published_at' => $journal->published_at ?? now(),
+        ]);
+
+        return back()->with('status', 'Journal post approved and published.');
+    }
+
+    public function toggleJournalActive(JournalPost $journal): RedirectResponse
+    {
+        $journal->update(['is_active' => ! $journal->is_active]);
+
+        return back()->with('status', 'Journal post status updated.');
     }
 
     public function faqs(): View

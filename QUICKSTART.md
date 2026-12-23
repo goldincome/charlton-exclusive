@@ -7,7 +7,7 @@ Visit: **http://127.0.0.1:8000**
 ## Test Credentials
 
 **Admin Access:**
-- Email: `admin@charltonexclusiveclub.co.uk`
+- Email: `admin@londonexclusiveclub.co.uk`
 - Password: `password`
 
 **Member Access:**

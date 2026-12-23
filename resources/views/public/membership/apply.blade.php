@@ -4,7 +4,7 @@
 <section style="padding-block: clamp(56px, 7vw, 96px);">
     <div class="container-x" style="max-width: 900px;">
         <p class="eyebrow" style="color: var(--gold-500);">Apply</p>
-        <h1 style="font-size: clamp(36px, 4.6vw, 56px); margin: 18px 0 20px;">Request an invitation</h1>
+        <h1 style="font-size: clamp(36px, 4.6vw, 56px); margin: 18px 0 20px;">Request Membership</h1>
         <p style="font-size: 18px; color: var(--mist-300); margin-bottom: 40px;">
             The application form lives inside your member account so you can follow your application's status. You can apply online now or download the form and bring it to the office.
         </p>

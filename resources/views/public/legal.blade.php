@@ -17,14 +17,14 @@
             @if ($document)
                 {!! $document->body !!}
             @else
-                <p>We are preparing this document for publication. For a copy of our current policy, please write to <a href="mailto:info@charltonexclusiveclub.co.uk">info@charltonexclusiveclub.co.uk</a>.</p>
+                <p>We are preparing this document for publication. For a copy of our current policy, please write to <a href="mailto:info@londonexclusiveclub.co.uk">info@londonexclusiveclub.co.uk</a>.</p>
                 <p>Our published policies include club rules, terms and conditions, privacy, cookies and accessibility.</p>
             @endif
         </div>
 
         <div style="margin-top: 48px; padding-top: 24px; border-top: 1px solid #D8CBAA;">
             <p style="font-size: 14px; color: var(--slate-600);">
-                Charlton Exclusive Club · Unit 6, Block 3 Woolwich, Dockyard Industrial Estate, Woolwich Church St, Charlton, London SE18 5PQ ·
+                London Exclusive Club · Unit 6, Block 3 Woolwich, Dockyard Industrial Estate, Woolwich Church St, Charlton, London SE18 5PQ ·
                 Company no. {{ \App\Models\AppConfig::get('company_number', '[COMPANY NUMBER]') }} ·
                 VAT no. {{ \App\Models\AppConfig::get('vat_number', '[VAT NUMBER]') }} ·
                 ICO no. {{ \App\Models\AppConfig::get('ico_number', '[ICO NUMBER]') }}

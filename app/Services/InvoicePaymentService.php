@@ -59,7 +59,7 @@ class InvoicePaymentService
                     app(MailService::class)->send(
                         'application_payment_received',
                         $application->user,
-                        'Welcome to Charlton Exclusive Club — membership active',
+                        'Welcome to London Exclusive Club — membership active',
                         [
                             'greeting' => 'Hello '.($application->user->name ?: 'there').',',
                             'planName' => $application->resolvedPlan()?->name ?? 'Membership',

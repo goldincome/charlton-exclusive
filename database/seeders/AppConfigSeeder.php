@@ -19,7 +19,7 @@ class AppConfigSeeder extends Seeder
             'hall_food_discount_value' => '20',
             'sponsor_cap_default' => '3',
             'allow_training_crawlers' => 'false',
-            'travel_notes' => 'Charlton station (Southeastern) 5 minutes walk. Buses 161, 472, 486. Free parking available.',
+            'travel_notes' => 'Charlton station (Southeastern) 5 minutes walk. Buses 161, 472, 486. ',
             'facebook_url' => '',
             'twitter_url' => '',
             'instagram_url' => '',

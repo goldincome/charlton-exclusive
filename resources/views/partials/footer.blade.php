@@ -13,7 +13,7 @@
                 </address>
                 <p style="margin-top: 12px; font-size: 14px;">
                     <a href="tel:+442032474747" style="color: var(--champagne-200);">+44 (0) 2032 474747</a><br>
-                    <a href="mailto:info@charltonexclusiveclub.co.uk" style="color: var(--champagne-200);">info@charltonexclusiveclub.co.uk</a>
+                    <a href="mailto:info@londonexclusiveclub.co.uk" style="color: var(--champagne-200);">info@londonexclusiveclub.co.uk</a>
                 </p>
             </div>
 
@@ -52,7 +52,7 @@
         </div>
 
         <div style="margin-top: 48px; padding-top: 24px; border-top: 1px solid rgba(201,169,97,.3); color: var(--mist-300); font-size: 13px; display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between;">
-            <span>© {{ date('Y') }} Charlton Exclusive Club. Company no. {{ \App\Models\AppConfig::get('company_number', '[COMPANY NUMBER]') }} · VAT no. {{ \App\Models\AppConfig::get('vat_number', '[VAT NUMBER]') }}</span>
+            <span>© {{ date('Y') }} London Exclusive Club. Company no. {{ \App\Models\AppConfig::get('company_number', '[COMPANY NUMBER]') }} · VAT no. {{ \App\Models\AppConfig::get('vat_number', '[VAT NUMBER]') }}</span>
             <button type="button" data-cookie-settings class="link-gold" style="background: none; border: 0; font: inherit; cursor: pointer;">Cookie settings</button>
         </div>
     </div>

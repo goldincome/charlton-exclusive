@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class GalleryAlbum extends Model
 {
@@ -23,5 +24,10 @@ class GalleryAlbum extends Model
     public function publicPhotos(): HasMany
     {
         return $this->photos()->where('visibility', GalleryPhoto::PUBLIC);
+    }
+
+    public function coverPhoto(): HasOne
+    {
+        return $this->hasOne(GalleryPhoto::class)->oldestOfMany();
     }
 }

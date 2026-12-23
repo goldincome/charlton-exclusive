@@ -26,7 +26,7 @@ class DatabaseSeeder extends Seeder
         $this->command->info('');
         $this->command->info('✅ Database seeded successfully!');
         $this->command->info('');
-        $this->command->info('Admin login: admin@charltonexclusiveclub.co.uk / password');
+        $this->command->info('Admin login: admin@londonexclusiveclub.co.uk / password');
         $this->command->info('Test member: member@example.com / password');
         $this->command->info('');
     }

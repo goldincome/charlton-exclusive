@@ -8,7 +8,7 @@
             A private address, <em style="color: var(--champagne-200);">quietly kept</em>.
         </h1>
         <p style="font-size: 19px; color: var(--mist-300); max-width: 640px;">
-            Charlton Exclusive Club exists for people who value good food, good company and a room that is ready when they are.
+            London Exclusive Club exists for people who value good food, good company and a room that is ready when they are.
             We are a members' club in South East London, run by a small team and guided by a committee drawn from the membership.
         </p>
     </div>

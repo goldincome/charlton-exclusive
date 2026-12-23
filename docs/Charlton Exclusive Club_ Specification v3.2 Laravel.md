@@ -1,4 +1,4 @@
-# Charlton Exclusive Club: Specification v3.2 (Laravel Edition)
+# London Exclusive Club: Specification v3.2 (Laravel Edition)
 
 Stack: **Laravel 13 (PHP 8.3+), Blade, MySQL 8.4 LTS**, Stripe (Laravel Cashier), **ZeptoMail** (transactional email), **local file storage**. Single Laravel application (replaces the v3.1 monorepo `/client`, `/server`, `/shared`). **\[Assumption\]** marks a default I chose where you gave no answer. Confirm these in section 10.
 

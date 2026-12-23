@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ $subject ?? 'Message from Charlton Exclusive Club' }}</title>
+    <title>{{ $subject ?? 'Message from London Exclusive Club' }}</title>
 </head>
 <body style="margin: 0; padding: 0; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: #F3F4F6; color: #1F2937;">
     <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background: #F3F4F6; padding: 32px 16px;">
@@ -14,7 +14,7 @@
                     <tr>
                         <td style="background: #1A2332; padding: 24px 32px; text-align: center;">
                             <h1 style="margin: 0; font-family: Georgia, serif; font-size: 24px; color: #E8D5B7; font-weight: normal;">
-                                Charlton Exclusive Club
+                                London Exclusive Club
                             </h1>
                         </td>
                     </tr>
@@ -48,7 +48,7 @@
                     <tr>
                         <td style="background: #F9FAFB; padding: 24px 32px; border-top: 1px solid #E5E7EB; font-size: 12px; color: #6B7280; text-align: center;">
                             <p style="margin: 0 0 8px;">
-                                Charlton Exclusive Club<br>
+                                London Exclusive Club<br>
                                 Unit 6, Block 3 Woolwich, Dockyard Industrial Estate<br>
                                 Woolwich Church St, Charlton, London SE18 5PQ
                             </p>
